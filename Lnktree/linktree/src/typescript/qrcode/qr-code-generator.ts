@@ -37,7 +37,7 @@ const { QRCodeStyling } = (await import(
 
 type QrSource =
     | { type: 'url'; value?: string; ref?: string }
-    | { type: 'vcard'; includePhoto?: boolean };
+    | { type: 'vcard'; includePhoto?: boolean; contact?: string };
 
 interface ContactAddress {
     type?: string;
@@ -74,12 +74,18 @@ interface Contact {
     urls?: ContactUrl[];
     birthday?: string;
     photoFile?: string;
+    /** Professional identity (vCard TITLE / ROLE / ORG), optional. */
+    title?: string;
+    role?: string;
+    org?: string;
 }
 
 interface VcfFile {
     id: string;
     output: string;
     includePhoto?: boolean;
+    /** Key into manifest.contacts; unset = the primary manifest.contact. */
+    contact?: string;
 }
 
 // Loose typing — qr-code-styling's options surface is large and we just
@@ -122,6 +128,8 @@ interface Manifest {
     page?: PageMeta;
     links?: Record<string, LinkEntry>;
     contact?: Contact;
+    /** Additional named contacts (e.g. 'professional'); selected by vcfFiles[].contact / qrcodes[].source.contact. */
+    contacts?: Record<string, Contact>;
     vcfFiles?: VcfFile[];
     defaults?: ManifestDefaults;
     qrcodes: QrSpec[];
@@ -129,6 +137,18 @@ interface Manifest {
 }
 
 const PROJECT_ROOT = process.cwd();
+
+/** Pick the contact a vcfFile / QR refers to: a key in manifest.contacts, or the primary contact when unset. */
+function pickContact(manifest: Manifest, key?: string): Contact {
+    const c = key ? manifest.contacts?.[key] : manifest.contact;
+    if (!c)
+        throw new Error(
+            key
+                ? `unknown contact "${key}" (not in manifest.contacts)`
+                : 'manifest has no primary "contact" block',
+        );
+    return c;
+}
 
 function resolveContactUrl(
     u: ContactUrl,
@@ -158,6 +178,9 @@ async function renderVcard(
     const lines: string[] = ['BEGIN:VCARD', 'VERSION:3.0'];
     lines.push(`N:${contact.family};${contact.given};`);
     lines.push(`FN:${contact.displayName ?? `${contact.given} ${contact.family}`}`);
+    if (contact.org) lines.push(`ORG:${contact.org}`);
+    if (contact.title) lines.push(`TITLE:${contact.title}`);
+    if (contact.role) lines.push(`ROLE:${contact.role}`);
     if (contact.email !== undefined) {
         // Uppercase TYPE values — Samsung Contacts only matches them
         // case-sensitively (HOME/WORK/PERSONAL etc.). iOS is lenient.
@@ -265,14 +288,14 @@ async function emitHtml(
 }
 
 async function emitVcfFiles(
-    contact: Contact,
+    manifest: Manifest,
     vcfFiles: VcfFile[],
     links: Record<string, LinkEntry> | undefined,
 ): Promise<void> {
     for (const v of vcfFiles) {
         const out = path.resolve(PROJECT_ROOT, v.output);
         await mkdir(path.dirname(out), { recursive: true });
-        const text = await renderVcard(contact, !!v.includePhoto, links);
+        const text = await renderVcard(pickContact(manifest, v.contact), !!v.includePhoto, links);
         await writeFile(out, text);
         console.log(
             `[vcf:${v.id}] ${path.relative(PROJECT_ROOT, out)} (${Buffer.byteLength(text, 'utf-8')} B${v.includePhoto ? ', with photo' : ''})`,
@@ -282,7 +305,7 @@ async function emitVcfFiles(
 
 async function resolvePayload(
     spec: QrSpec,
-    contact: Contact | undefined,
+    manifest: Manifest,
     links: Record<string, LinkEntry> | undefined,
 ): Promise<string> {
     if (spec.source.type === 'url') {
@@ -300,11 +323,11 @@ async function resolvePayload(
         );
     }
     if (spec.source.type === 'vcard') {
-        if (!contact)
-            throw new Error(
-                `[${spec.id}] source.type='vcard' but manifest has no 'contact' block`,
-            );
-        return await renderVcard(contact, !!spec.source.includePhoto, links);
+        return await renderVcard(
+            pickContact(manifest, spec.source.contact),
+            !!spec.source.includePhoto,
+            links,
+        );
     }
     throw new Error(
         `[${spec.id}] unsupported source.type: ${(spec.source as { type: string }).type}`,
@@ -414,10 +437,10 @@ async function compositeCenterImage(
 async function generateOne(
     spec: QrSpec,
     defaults: ManifestDefaults,
-    contact: Contact | undefined,
+    manifest: Manifest,
     links: Record<string, LinkEntry> | undefined,
 ): Promise<void> {
-    const payload = await resolvePayload(spec, contact, links);
+    const payload = await resolvePayload(spec, manifest, links);
 
     const size = defaults.size ?? 800;
     const margin = defaults.margin ?? 4;
@@ -507,11 +530,10 @@ async function main(): Promise<number> {
         await readFile(manifestPath, 'utf-8'),
     ) as Manifest;
     const defaults = manifest.defaults ?? {};
-    const contact = manifest.contact;
     const links = manifest.links;
 
-    if (!values.only && manifest.contact && manifest.vcfFiles?.length) {
-        await emitVcfFiles(manifest.contact, manifest.vcfFiles, links);
+    if (!values.only && manifest.vcfFiles?.length) {
+        await emitVcfFiles(manifest, manifest.vcfFiles, links);
     }
 
     if (!values.only) {
@@ -534,7 +556,7 @@ async function main(): Promise<number> {
     let failed = 0;
     for (const spec of entries) {
         try {
-            await generateOne(spec, defaults, contact, links);
+            await generateOne(spec, defaults, manifest, links);
         } catch (e) {
             failed++;
             console.error(

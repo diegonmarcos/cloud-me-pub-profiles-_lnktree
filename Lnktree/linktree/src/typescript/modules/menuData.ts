@@ -29,6 +29,15 @@ export const MENU_GROUPS: MenuGroup[] = [
     ],
   },
   {
+    // #1995 the same three pages as the VCards section box (after xProjects in index.html).
+    label: 'VCards',
+    items: [
+      { id: 'vcards-qrcode', icon: 'qrcode.svg', label: 'QR Codes', href: 'qrcode.html' },
+      { id: 'vcards-personal', icon: 'user.svg', label: 'VCard Personal', href: 'vcard-personal.html' },
+      { id: 'vcards-professional', icon: 'user.svg', label: 'VCard Professional', href: 'vcard-professional.html' },
+    ],
+  },
+  {
     // Zoom is not a view — it is a control OVER the current view. It does not
     // switch to anything, it tears down / rebuilds the card carousels in place
     // (see zoomToggle.ts), so it sat oddly beside Pixel World and Mindmap.

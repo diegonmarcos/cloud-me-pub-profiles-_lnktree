@@ -232,6 +232,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         .text-center {
             text-align: center;
         }
+
+        .vc-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; width: 100%; max-width: 1200px; margin-bottom: 1rem; }
+        .vc-tabs a { padding: .5rem 1rem; border-radius: 999px; text-decoration: none; color: #f3edff; background: rgba(167, 139, 250, .16);
+            border: 1px solid rgba(167, 139, 250, .35); font-weight: 600; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; }
+        .vc-tabs a[aria-current="page"] { background: #7c3aed; color: #fff; border-color: transparent; }
     </style>
 <!-- Umami Analytics -->
 <script async src="https://analytics.diegonmarcos.com/umami/script.js" data-website-id="937cbde7-5ec2-450c-9d6a-8117423ac12f"></script>
@@ -242,6 +247,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WTX26RBX"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
+    <nav class="vc-tabs" aria-label="VCards">
+        <a href="index.html">Linktree</a>
+        <a href="qrcode.html" aria-current="page">QR Codes</a>
+        <a href="vcard-personal.html">VCard Personal</a>
+        <a href="vcard-professional.html">VCard Professional</a>
+    </nav>
     <div class="container">
         <header>
             <h1 id="page-title"></h1>

@@ -14,6 +14,9 @@
     "landpage":            { "type": "Website",       "value": "https://diegonmarcos.com" },
     "telegram":            { "type": "Telegram",      "value": "https://t.me/diegonmarcos" },
     "whatsapp":            { "type": "WhatsApp",      "value": "https://api.whatsapp.com/send?phone=34634769833" },
+    "linkedin":            { "type": "LinkedIn",      "value": "https://linkedin.com/in/diegonmarcos" },
+    "github":              { "type": "GitHub",        "value": "https://github.com/diegonmarcos" },
+    "cv_web":              { "type": "CV",            "value": "https://diegonmarcos.github.io/cv_web" },
     "vcard_photo_landing": { "type": "VcardDownload", "value": "https://linktree.diegonmarcos.com/qrcode.html?vcard=photo" }
   },
   "contact": {
@@ -43,6 +46,32 @@
     "birthday": "1987-07-18",
     "photoFile": "src/public/diegonmarcos-photo.jpg"
   },
+  "_doc_contacts": "#1995 Additional named contacts, same shape as 'contact' plus the optional professional identity (title / role / org). Selected by vcfFiles[].contact and qrcodes[].source.contact. 'professional' is derived from src/data/professional-profiles.json + the site header; fields marked GUESS in _doc_guess were not present there.",
+  "contacts": {
+    "professional": {
+      "_doc_guess": "GUESS (owner to review): family name 'Nepomuceno Marcos' (the professional header + vCard download name use it, the personal card uses 'Coelho Marcos'); title/role wording (from the site meta description); no phone, street, birthday or ORG published on the professional card; email is the only mailbox the professional data uses.",
+      "given": "Diego",
+      "family": "Nepomuceno Marcos",
+      "displayName": "Diego Nepomuceno Marcos",
+      "title": "Product & Software Engineer",
+      "role": "Venture Capital & Portfolio Management Analyst",
+      "email": "me@diegonmarcos.com",
+      "emailType": "work",
+      "address": { "type": "work", "city": "Berlin", "region": "Berlin", "country": "Germany" },
+      "urls": [
+        { "ref": "landpage" },
+        { "ref": "linkedin" },
+        { "ref": "github" },
+        { "ref": "cv_web" },
+        { "ref": "linktree" }
+      ]
+    }
+  },
+  "_doc_cards": "#1995 The VCards pages (vcard-personal.html, vcard-professional.html; shell + vcard-card.js/css) render these at runtime: contact = primary 'contact' or a key of 'contacts'; qr / vcf = ids of the qrcodes / vcfFiles entries the card shows and downloads.",
+  "cards": [
+    { "id": "personal",     "title": "VCard Personal",     "label": "VCARD", "contact": "",             "qr": "vcf",     "vcf": "plain",        "vcfPhoto": "photo" },
+    { "id": "professional", "title": "VCard Professional", "label": "VCARD PRO", "contact": "professional", "qr": "vcf-pro", "vcf": "professional" }
+  ],
   "vcfFiles": [
     {
       "id": "plain",
@@ -53,6 +82,12 @@
       "id": "photo",
       "output": "src/public/diegonmarcos-contact_photo.vcf",
       "includePhoto": true
+    },
+    {
+      "id": "professional",
+      "output": "src/public/diegonmarcos-contact-professional.vcf",
+      "includePhoto": false,
+      "contact": "professional"
     }
   ],
   "defaults": {
@@ -84,6 +119,23 @@
         },
         "cornersSquareOptions": { "type": "extra-rounded", "color": "#86198f" },
         "cornersDotOptions":    { "type": "dot",            "color": "#e879f9" }
+      },
+      "vcard-pro": {
+        "_doc": "Obsidian indigo-blue range, professional contact card (the sibling of the magenta personal vCard).",
+        "dotsOptions": {
+          "type": "rounded",
+          "gradient": {
+            "type": "linear",
+            "rotation": 0.785,
+            "colorStops": [
+              { "offset": 0,   "color": "#c7d2fe" },
+              { "offset": 0.5, "color": "#6366f1" },
+              { "offset": 1,   "color": "#1e1b6b" }
+            ]
+          }
+        },
+        "cornersSquareOptions": { "type": "extra-rounded", "color": "#1e1b6b" },
+        "cornersDotOptions":    { "type": "dot",            "color": "#6366f1" }
       },
       "web": {
         "_doc": "Obsidian purple range — owned web destinations (linktree, landing page).",
@@ -128,6 +180,13 @@
       "title": "vCard",
       "output": "qr-code-diegonmarcos-vcf.png",
       "source": { "type": "vcard", "includePhoto": false }
+    },
+    {
+      "id": "vcf-pro",
+      "category": "vcard-pro",
+      "title": "vCard Professional",
+      "output": "qr-code-diegonmarcos-vcf-professional.png",
+      "source": { "type": "vcard", "includePhoto": false, "contact": "professional" }
     },
     {
       "id": "vcf-photo",
