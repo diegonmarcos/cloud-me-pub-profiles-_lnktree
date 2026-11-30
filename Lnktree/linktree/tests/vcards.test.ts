@@ -20,7 +20,7 @@ describe('VCards nav parity (rule 16)', () => {
     expect(pos).toEqual([...pos].sort((a, b) => a - b));
     // nothing between the end of Proj and VCards but its separator
     const between = html.slice(html.indexOf('</section>', at('projects-section')), at('vcards-section'));
-    expect(between.match(/<section/g)).toBeNull();
+    expect(between.match(/<section/g)).toHaveLength(1); // only VCards' own opening tag
   });
   it('the old pages are still linked: index, qrcode, gh', () => {
     expect(html).toContain('href="qrcode.html"');
