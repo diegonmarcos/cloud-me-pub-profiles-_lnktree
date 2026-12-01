@@ -7,6 +7,18 @@
 // Title cards (.link-section--title-card) are decorative and do not count.
 
 export async function checkSections(page, { settleMs = 4000 } = {}) {
+  // The service worker may reload the page once (controllerchange) and destroy the
+  // evaluate context. Re-run the whole check (same assertion) after such a navigation.
+  for (let attempt = 0; ; attempt++) {
+    try { return await runCheck(page, { settleMs }); }
+    catch (e) {
+      if (attempt >= 3 || !/Execution context was destroyed|navigation/i.test(String(e))) throw e;
+      await page.waitForLoadState('load').catch(() => undefined);
+    }
+  }
+}
+
+async function runCheck(page, { settleMs }) {
   await page.waitForSelector('.section-box', { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll('.section-box .swiper-initialized').length >= document.querySelectorAll('.section-box .swiper').length, null, { timeout: 30000 }).catch(() => undefined);
   await page.waitForTimeout(settleMs);
@@ -49,7 +61,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const browser = await chromium.launch();
   let failed = false;
   for (const viewport of [{ width: 412, height: 915 }, { width: 1280, height: 800 }]) {
-    const ctx = await browser.newContext({ viewport });
+    const ctx = await browser.newContext({ viewport, serviceWorkers: 'block' });
     const page = await ctx.newPage();
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     const { report, ok } = await checkSections(page);

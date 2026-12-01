@@ -24,7 +24,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch();
 let failed = false;
 for (const [kind, device] of Object.entries(devices)) {
-  const ctx = await browser.newContext({ ...device, userAgent: uas[kind] });
+  const ctx = await browser.newContext({ ...device, userAgent: uas[kind], serviceWorkers: 'block' });
   const page = await ctx.newPage();
   const errors = [], failedReq = [], consoleErr = [];
   page.on('pageerror', e => errors.push(String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
