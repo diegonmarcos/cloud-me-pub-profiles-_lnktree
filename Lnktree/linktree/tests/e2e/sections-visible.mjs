@@ -37,7 +37,8 @@ async function runCheck(page, { settleMs }) {
       for (let i = 0; i < n; i++) {
         if (sw) { sw.slideTo(i, 0); await new Promise(r => setTimeout(r, 450)); }
         const active = box.querySelector('.swiper-slide-active') || box;
-        const card = active.querySelector('.link-section:not(.link-section--title-card)') ||
+        // VCards box (#1995) has no swiper/.link-section: its cards are .vcards-tile links.
+        const card = active.querySelector('.link-section:not(.link-section--title-card), .vcards-tile') ||
                      (active.matches('.link-section:not(.link-section--title-card)') ? active : null);
         if (!card) continue;
         const r = card.getBoundingClientRect();
