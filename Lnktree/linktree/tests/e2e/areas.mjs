@@ -129,7 +129,7 @@ for (const [label, viewport] of [["mobile", { width: 390, height: 844 }], ["desk
   const errs = [];
   let r = await state(page);
   const i = (k) => r.boxes.findIndex((c) => c.includes(k));
-  if (!(i("professional-profiles-section") < i("areas-section") && i("areas-section") < i("personal-profiles-section") && i("personal-profiles-section") < i("projects-section"))) errs.push("section order");
+  if (!(i("professional-profiles-section") < i("areas-section") && i("areas-section") < i("projects-section") && i("projects-section") < i("personal-profiles-section"))) errs.push("section order");
   if (!r.boxes[i("projects-section")].endsWith("xPROJECTS")) errs.push("xProjects title");
   const a0 = data.areas[0];
   check(r, a0.field, firstProject(a0), errs, "default");

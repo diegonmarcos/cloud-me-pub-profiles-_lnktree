@@ -338,6 +338,75 @@
 
             <hr class="section-separator">
 
+            <!-- xProjects Section Box (was Projects; moved below Personal Profiles in #1281) -->
+            <section class="section-box projects-section">
+                <h2 class="box-title">xPROJECTS</h2>
+                <div class="carousel-row">
+                    <div class="swiper projects-swiper" data-carousel="projects">
+                    <div class="swiper-wrapper">
+
+                        <!-- Slide: Home/Projects -->
+                        <div data-portal-mount="home"></div>
+
+                        <!-- Slide: Labs -->
+                        <div data-portal-mount="labs"></div>
+
+                        <!-- Slide: Suite -->
+                        <div data-portal-mount="suite"></div>
+
+                        <!-- Slide: Lab Tools -->
+                        <div data-portal-mount="lab-tools"></div>
+
+                        <!-- Slide: Portfolio -->
+                        <div data-portal-mount="portfolio"></div>
+
+                        <!-- Slide: Circus -->
+                        <div data-portal-mount="circus"></div>
+
+                        <!-- Slide: Structural -->
+                        <div data-portal-mount="structural"></div>
+
+                        <!-- Slide: PHI -->
+                        <div data-portal-mount="projects"></div>
+
+                    </div>
+                    <!-- End Projects Swiper Wrapper -->
+
+                    <!-- Navigation -->
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                    </div>
+                <div class="swiper-pagination"></div>
+                </div>
+                <!-- End Projects Row -->
+            </section>
+
+            <hr class="section-separator">
+
+            <!-- VCards Section Box (#1995): placed right after xProjects. Three pages: the QR Codes gallery, VCard Personal, VCard Professional. -->
+            <section class="section-box vcards-section" aria-label="VCards">
+                <h2 class="box-title">VCARDS</h2>
+                <nav class="vcards-grid" aria-label="VCards pages">
+                    <a class="vcards-tile" href="qrcode.html" data-vcards-page="qrcode">
+                        <img src="public/icons/qrcode.svg" alt="" width="40" height="40">
+                        <span class="vcards-tile-title">QR Codes</span>
+                        <span class="vcards-tile-sub">vCards, Linktree, Telegram, WhatsApp</span>
+                    </a>
+                    <a class="vcards-tile" href="vcard-personal.html" data-vcards-page="vcard-personal">
+                        <img src="public/icons/user.svg" alt="" width="40" height="40">
+                        <span class="vcards-tile-title">VCard Personal</span>
+                        <span class="vcards-tile-sub">Phone, email, address, socials</span>
+                    </a>
+                    <a class="vcards-tile" href="vcard-professional.html" data-vcards-page="vcard-professional">
+                        <img src="public/icons/user.svg" alt="" width="40" height="40">
+                        <span class="vcards-tile-title">VCard Professional</span>
+                        <span class="vcards-tile-sub">Title, email, LinkedIn, GitHub</span>
+                    </a>
+                </nav>
+            </section>
+
+            <hr class="section-separator">
+
             <header class="header-left">
                 <div class="header-spacer"></div>
                 <div class="profile-pic-swiper profile-pic-large">
@@ -410,75 +479,6 @@
                 <div class="swiper-pagination"></div>
                 </div>
                 <!-- End Personal Row -->
-            </section>
-
-            <hr class="section-separator">
-
-            <!-- xProjects Section Box (was Projects; moved below Personal Profiles in #1281) -->
-            <section class="section-box projects-section">
-                <h2 class="box-title">xPROJECTS</h2>
-                <div class="carousel-row">
-                    <div class="swiper projects-swiper" data-carousel="projects">
-                    <div class="swiper-wrapper">
-
-                        <!-- Slide: Home/Projects -->
-                        <div data-portal-mount="home"></div>
-
-                        <!-- Slide: Labs -->
-                        <div data-portal-mount="labs"></div>
-
-                        <!-- Slide: Suite -->
-                        <div data-portal-mount="suite"></div>
-
-                        <!-- Slide: Lab Tools -->
-                        <div data-portal-mount="lab-tools"></div>
-
-                        <!-- Slide: Portfolio -->
-                        <div data-portal-mount="portfolio"></div>
-
-                        <!-- Slide: Circus -->
-                        <div data-portal-mount="circus"></div>
-
-                        <!-- Slide: Structural -->
-                        <div data-portal-mount="structural"></div>
-
-                        <!-- Slide: PHI -->
-                        <div data-portal-mount="projects"></div>
-
-                    </div>
-                    <!-- End Projects Swiper Wrapper -->
-
-                    <!-- Navigation -->
-                    <div class="swiper-button-prev"></div>
-                    <div class="swiper-button-next"></div>
-                    </div>
-                <div class="swiper-pagination"></div>
-                </div>
-                <!-- End Projects Row -->
-            </section>
-
-            <hr class="section-separator">
-
-            <!-- VCards Section Box (#1995): placed right after xProjects. Three pages: the QR Codes gallery, VCard Personal, VCard Professional. -->
-            <section class="section-box vcards-section" aria-label="VCards">
-                <h2 class="box-title">VCARDS</h2>
-                <nav class="vcards-grid" aria-label="VCards pages">
-                    <a class="vcards-tile" href="qrcode.html" data-vcards-page="qrcode">
-                        <img src="public/icons/qrcode.svg" alt="" width="40" height="40">
-                        <span class="vcards-tile-title">QR Codes</span>
-                        <span class="vcards-tile-sub">vCards, Linktree, Telegram, WhatsApp</span>
-                    </a>
-                    <a class="vcards-tile" href="vcard-personal.html" data-vcards-page="vcard-personal">
-                        <img src="public/icons/user.svg" alt="" width="40" height="40">
-                        <span class="vcards-tile-title">VCard Personal</span>
-                        <span class="vcards-tile-sub">Phone, email, address, socials</span>
-                    </a>
-                    <a class="vcards-tile" href="vcard-professional.html" data-vcards-page="vcard-professional">
-                        <img src="public/icons/user.svg" alt="" width="40" height="40">
-                        <span class="vcards-tile-title">VCard Professional</span>
-                        <span class="vcards-tile-sub">Title, email, LinkedIn, GitHub</span>
-                    </a>
-                </nav>
             </section>
         </main>
 

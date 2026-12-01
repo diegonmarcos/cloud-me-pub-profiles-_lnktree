@@ -10,12 +10,13 @@ const html = read('src/index.html');
 const manifest = JSON.parse(read('src/typescript/qrcode/qrcodes.json'));
 
 // Every section box index.html had before #1995, in order, then VCards.
-const PRIOR = ['professional-profiles-section', 'areas-section', 'personal-profiles-section', 'projects-section'];
+// #2005: the Personal box moved after VCards (Prof, Areas, Proj, VCards, Pers); nothing was removed.
+const PRIOR = ['professional-profiles-section', 'areas-section', 'projects-section'];
 
 describe('VCards nav parity (rule 16)', () => {
   const at = (c: string): number => html.indexOf(`class="section-box ${c}"`);
   it('all prior sections remain, in order, and VCards sits right after Proj (xPROJECTS)', () => {
-    const pos = [...PRIOR, 'vcards-section'].map(at);
+    const pos = [...PRIOR, 'vcards-section', 'personal-profiles-section'].map(at);
     expect(pos.every((p) => p >= 0), `positions ${pos}`).toBe(true);
     expect(pos).toEqual([...pos].sort((a, b) => a - b));
     // nothing between the end of Proj and VCards but its separator

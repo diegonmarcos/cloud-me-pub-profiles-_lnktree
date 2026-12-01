@@ -21,11 +21,12 @@ try { sources = await loadSources(); } catch (e) { sourceError = e.message; }
 test("sources reachable in CI", { skip: process.env.CI ? false : "local run" }, () => assert.ok(sources, `areas sources unavailable in CI: ${sourceError}`));
 const registry = sources?.registry;
 
-test("section order: Profiles < Areas < Personal Profiles < xProjects; three-level index above the cards", () => {
+test("section order (#2005): Profiles < Areas < xProjects < VCards < Personal Profiles; three-level index above the cards", () => {
   const at = (c) => html.indexOf(`class="section-box ${c}"`);
   const prof = at("professional-profiles-section"), area = at("areas-section"), pers = at("personal-profiles-section"), xp = at("projects-section");
   assert.ok(prof >= 0 && area >= 0 && pers >= 0 && xp >= 0, "all four sections exist");
-  assert.ok(prof < area && area < pers && pers < xp, "order");
+  assert.ok(prof < area && area < xp && xp < at("vcards-section") && at("vcards-section") < pers, "order: Prof, Areas, Proj, VCards, Pers");
+  assert.equal(["professional-profiles-section", "areas-section", "projects-section", "vcards-section", "personal-profiles-section"].filter((c) => at(c) >= 0).length, 5, "all five section boxes still exist");
   assert.equal(html.split('class="section-box areas-section"').length, 2, "exactly one Areas section");
   const box = html.slice(area, html.indexOf("</section>", area));
   const pos = ["data-areas-row", "data-projects-row", "data-families-row", "data-area-cards"].map((m) => box.indexOf(m));
@@ -155,7 +156,7 @@ test("one carousel and one card for every section; no per-section swipe or card 
     for (const c of ['class="swiper-wrapper"', 'class="swiper-button-prev"', 'class="swiper-button-next"', 'class="swiper-pagination"'])
       assert.ok(box.includes(c), `${m[1]} has ${c}`);
   }
-  assert.deepEqual(ids, ["professional", "areas", "personal", "projects"]);
+  assert.deepEqual(ids, ["professional", "areas", "projects", "personal"]);
   // One Swiper construction in the whole bundle, inside carousel.ts; no hand-rolled swipe/snap code anywhere else.
   const tsFiles = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? tsFiles(path.join(d, e.name)) : e.name.endsWith(".ts") ? [path.join(d, e.name)] : []);
   for (const f of tsFiles(path.join(root, "src/typescript"))) {
