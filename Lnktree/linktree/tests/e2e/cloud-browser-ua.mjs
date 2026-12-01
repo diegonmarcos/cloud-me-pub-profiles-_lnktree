@@ -13,8 +13,9 @@ import { checkSections } from './sections-visible.mjs';
 
 const [cfgPath, url = 'https://linktree.diegonmarcos.com/'] = process.argv.slice(2);
 if (!cfgPath) { console.error('usage: cloud-browser-ua.mjs <build.json> [url]'); process.exit(2); }
+// #1421: only the desktop UA is declared; mobile mode uses the WebView's own default agent (no declared UA).
 const uas = JSON.parse(readFileSync(cfgPath, 'utf8'))?.ui?.browser?.user_agents;
-if (!uas || !uas.mobile || !uas.desktop) { console.error('FAIL: build.json has no ui.browser.user_agents.{mobile,desktop}'); process.exit(2); }
+if (!uas || !uas.desktop) { console.error('FAIL: build.json has no ui.browser.user_agents.desktop'); process.exit(2); }
 
 const devices = {
   mobile: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true },
@@ -24,7 +25,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch();
 let failed = false;
 for (const [kind, device] of Object.entries(devices)) {
-  const ctx = await browser.newContext({ ...device, userAgent: uas[kind], serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ ...device, ...(uas[kind] ? { userAgent: uas[kind] } : {}), serviceWorkers: 'block' });
   const page = await ctx.newPage();
   const errors = [], failedReq = [], consoleErr = [];
   page.on('pageerror', e => errors.push(String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
@@ -38,7 +39,7 @@ for (const [kind, device] of Object.entries(devices)) {
   if (errors.length) console.log(kind, 'PAGE ERRORS', JSON.stringify(errors));
   if (consoleErr.length) console.log(kind, 'CONSOLE ERRORS', JSON.stringify(consoleErr.slice(0, 10)));
   if (failedReq.length) console.log(kind, 'FAILED REQUESTS', JSON.stringify(failedReq.slice(0, 10)));
-  if (seenUa !== uas[kind]) { console.error(`FAIL: ${kind} page saw a different user agent`); failed = true; }
+  if (uas[kind] && seenUa !== uas[kind]) { console.error(`FAIL: ${kind} page saw a different user agent`); failed = true; }
   if (!ok) { console.error(`FAIL: ${kind} UA: a section has no visible card with content`); failed = true; }
   if (errors.length) { console.error(`FAIL: ${kind} UA: uncaught page error`); failed = true; }
   await ctx.close();
