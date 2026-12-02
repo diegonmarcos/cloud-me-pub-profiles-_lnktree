@@ -14,11 +14,11 @@
           "layout": "links",
           "group": 0,
           "links": [
-            { "label": "Download .vcf", "url": "public/diegonmarcos-contact-professional.vcf", "icon": "briefcase.svg", "download": "diegonmarcos-contact-professional.vcf", "target": "_self", "item": 0 }
+            { "label": "Download .vcf", "url": "public/diegonmarcos-contact-professional.vcf", "icon": "download.svg", "download": "diegonmarcos-contact-professional.vcf", "target": "_self", "item": 0 }
           ]
         }
       ],
-      "primary_link": { "label": "VCard Professional", "url": "vcard-professional.html", "icon": "user.svg", "target": "_self" }
+      "primary_link": { "label": "VCard Professional", "url": "vcard-professional.html", "icon": "id.svg", "target": "_self" }
     },
     {
       "id": "contact-personal",
@@ -32,8 +32,8 @@
           "layout": "links",
           "group": 0,
           "links": [
-            { "label": "Download .vcf", "url": "public/diegonmarcos-contact.vcf", "icon": "user.svg", "download": "diegonmarcos-contact.vcf", "target": "_self", "item": 0 },
-            { "label": "Download .vcf with photo", "url": "public/diegonmarcos-contact_photo.vcf", "icon": "user.svg", "download": "diegonmarcos-contact_photo.vcf", "target": "_self", "item": 1 }
+            { "label": "Download .vcf", "url": "public/diegonmarcos-contact.vcf", "icon": "download.svg", "download": "diegonmarcos-contact.vcf", "target": "_self", "item": 0 },
+            { "label": "Download .vcf with photo", "url": "public/diegonmarcos-contact_photo.vcf", "icon": "download.svg", "download": "diegonmarcos-contact_photo.vcf", "target": "_self", "item": 1 }
           ]
         }
       ],

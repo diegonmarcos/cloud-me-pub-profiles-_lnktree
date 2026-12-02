@@ -4,8 +4,8 @@
     "title": "QR Codes",
     "subtitle": "Diego Coelho Marcos",
     "publicDir": "public",
-    "backHref": "index.html",
-    "backText": "Back to Main Page"
+    "backHref": "index.html#contact",
+    "backText": "Back to Contact"
   },
   "_doc_links": "Single source of truth for every URL the manifest references. Both contact.urls (vCard URL fields) and qrcodes[].source ref entries by id. Edit a value here once and it propagates to BOTH the .vcf files AND the matching QR PNG.",
   "links": {

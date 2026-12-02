@@ -65,6 +65,16 @@ describe('Contact section (#2040, was VCards #1995): position, order, one page c
     const start = sectionAt(html, 'contact-section');
     expect(html.slice(start, html.indexOf('</section>', start))).toContain('data-carousel="contact"');
   });
+  it('every icon the Contact cards and menu group use exists; downloads use the download glyph', () => {
+    const icons = [...read('src/data/contact.json').matchAll(/"icon": "([^"]+)"/g)].map((m) => m[1]);
+    const menu = read('src/typescript/modules/menuData.ts');
+    icons.push(...[...menu.matchAll(/id: 'vcards-[\w-]+', icon: '([^']+)'/g)].map((m) => m[1]));
+    expect(icons.length).toBeGreaterThanOrEqual(12);
+    for (const i of icons) expect(existsSync(resolve(root, 'src/public/icons', i)), i).toBe(true);
+    const dl = contactDeck.slides.flatMap((s: { sections: Array<{ links: Array<{ label: string; icon: string }> }> }) => s.sections.flatMap((x) => x.links))
+      .filter((l: { label: string }) => l.label.startsWith('Download'));
+    expect(dl.map((l: { icon: string }) => l.icon)).toEqual(['download.svg', 'download.svg', 'download.svg']);
+  });
   it('every .vcf the Contact cards offer is a declared qrcode_gen output', () => {
     const outs = manifest.vcfFiles.map((v: { output: string }) => v.output.replace(/^src\//, ''));
     const urls = contactDeck.slides.flatMap((s: { sections: Array<{ links: Array<{ url: string }> }> }) => s.sections.flatMap((x) => x.links.map((l) => l.url)))

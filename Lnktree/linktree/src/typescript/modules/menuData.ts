@@ -33,7 +33,7 @@ export const MENU_GROUPS: MenuGroup[] = [
     // index.html), in the same order: Professional, Personal, QR Codes. The ids are unchanged.
     label: 'Contact',
     items: [
-      { id: 'vcards-professional', icon: 'briefcase.svg', label: 'VCard Professional', href: 'vcard-professional.html' },
+      { id: 'vcards-professional', icon: 'id.svg', label: 'VCard Professional', href: 'vcard-professional.html' },
       { id: 'vcards-personal', icon: 'user.svg', label: 'VCard Personal', href: 'vcard-personal.html' },
       { id: 'vcards-qrcode', icon: 'qrcode.svg', label: 'QR Codes', href: 'qrcode.html' },
     ],

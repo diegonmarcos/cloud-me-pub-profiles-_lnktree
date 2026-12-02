@@ -423,7 +423,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 label.textContent = titleText;
                 const short = document.createElement('div');
                 short.className = 'qr-url';
-                short.textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+                // same-site files (the .vcf of a vCard code) show their file name, links their address without the scheme
+                short.textContent = url.indexOf(location.origin + '/') === 0
+                    ? basename(url)
+                    : url.replace(/^https?:\/\//, '').replace(/\/$/, '');
                 short.title = url;
 
                 card.appendChild(open);
