@@ -104,3 +104,74 @@ describe('generated vCards + QRs (after qrcode_gen)', () => {
     });
   }
 });
+
+// #2019 the card follows the owner's design on a phone: QR at the right of the name (first in the DOM, floated right
+// under 560px), the lines in the design's order with the socials handle last, "VCARD" bottom left. The renderer runs
+// here against the real manifest in jsdom; the mutated copies prove each assertion can go red.
+describe('card renderer + phone layout (#2019)', () => {
+  const js = read('src/vcard-card.js');
+  const css = read('src/vcard-card.css');
+  const render = async (src: string, card: string): Promise<HTMLElement> => {
+    document.body.innerHTML = '<main id="vcard"></main>';
+    document.body.dataset.card = card;
+    (globalThis as unknown as { fetch: unknown }).fetch = () => Promise.resolve({ json: () => Promise.resolve(manifest) });
+    new Function(src)();
+    for (let i = 0; i < 20 && !document.querySelector('.vc-card'); i++) await new Promise((r) => setTimeout(r, 5));
+    return document.querySelector('.vc-card') as HTMLElement;
+  };
+  const lines = (c: HTMLElement): string[] => [...c.querySelectorAll('.vc-fields li .vc-copy span')].map((s) => s.textContent || '');
+  const DESIGN = ['+34 634 76 98 33', 'me@diegonmarcos.com', 'Harzer Straße 42, Berlin, Germany', 'linktree.diegonmarcos.com', 't.me/diegonmarcos',
+    'api.whatsapp.com/send?phone=34634769833', 'diegonmarcos.com', 'BDAY 1987-07-18', 'Socials @diegonmarcos'];
+  const phone = (s: string): string => {
+    const i = s.indexOf('@media (max-width: 560px)');
+    return i < 0 ? '' : s.slice(i, s.indexOf('\n}', i));
+  };
+
+  it('personal card: name, the nine lines in the design order (socials handle last), QR first, VCARD label last', async () => {
+    const c = await render(js, 'personal');
+    expect(c.querySelector('.vc-name')?.textContent).toBe('Diego Coelho Marcos');
+    expect(lines(c)).toEqual(DESIGN);
+    expect([...c.children].map((e) => e.className)).toEqual(['vc-qr', 'vc-main', 'vc-label']);
+    expect(c.querySelector('.vc-label')?.textContent).toBe('VCARD');
+    expect(c.querySelector('.vc-qr img')?.getAttribute('src')).toBe('public/' + manifest.qrcodes.find((q: { id: string }) => q.id === 'vcf').output);
+  });
+  it('professional card is the counterpart: name, title and role, its links, QR first, VCARD PRO', async () => {
+    const c = await render(js, 'professional');
+    expect(c.dataset.accent).toBe('professional');
+    expect(c.querySelector('.vc-name')?.textContent).toBe('Diego Nepomuceno Marcos');
+    expect([...c.querySelectorAll('.vc-sub')].map((e) => e.textContent)).toEqual(['Product & Software Engineer', 'Venture Capital & Portfolio Management Analyst']);
+    expect(lines(c)).toEqual(['me@diegonmarcos.com', 'Berlin, Germany', 'diegonmarcos.com', 'linkedin.com/in/diegonmarcos', 'github.com/diegonmarcos', 'diegonmarcos.github.io/cv_web', 'linktree.diegonmarcos.com']);
+    expect([...c.children].map((e) => e.className)).toEqual(['vc-qr', 'vc-main', 'vc-label']);
+    expect(c.querySelector('.vc-label')?.textContent).toBe('VCARD PRO');
+  });
+  it('a tap on the QR enlarges it and a second tap restores it', async () => {
+    const c = await render(js, 'personal');
+    const qr = c.querySelector('.vc-qr') as HTMLButtonElement;
+    expect(qr.tagName).toBe('BUTTON');
+    qr.click();
+    expect(c.classList.contains('vc-card--qr-big')).toBe(true);
+    expect(qr.getAttribute('aria-pressed')).toBe('true');
+    qr.click();
+    expect(c.classList.contains('vc-card--qr-big')).toBe(false);
+  });
+  it('phone CSS keeps the QR at the right of the text (float), never stacked above the name', () => {
+    const p = phone(css);
+    expect(p).toMatch(/\.vc-qr \{[^}]*float: right/);
+    expect(p).toMatch(/\.vc-fields \{[^}]*display: block/);
+    expect(p).not.toMatch(/grid-template-columns: 1fr;/);
+    expect(p).toMatch(/\.vc-label \{[^}]*clear: both/);
+    // wide: the grid puts the QR in the second column
+    expect(css).toMatch(/\.vc-qr \{ grid-column: 2; grid-row: 1;/);
+  });
+  it('mutations go red: socials back in manifest order, QR after the text, QR stacked on phones', async () => {
+    const m1 = js.replace('else handles.push(', 'else f.push(');
+    expect(m1).not.toBe(js);
+    expect(lines(await render(m1, 'personal'))).not.toEqual(DESIGN);
+    const m2 = js.replace("var box = el('button', 'vc-qr');", "var box = el('button', 'vc-qr-x');");
+    expect(m2).not.toBe(js);
+    expect([...(await render(m2, 'personal')).children].map((e) => e.className)).not.toEqual(['vc-qr', 'vc-main', 'vc-label']);
+    const m3 = css.replace('.vc-qr { float: right;', '.vc-qr { justify-self: center;');
+    expect(m3).not.toBe(css);
+    expect(phone(m3)).not.toMatch(/\.vc-qr \{[^}]*float: right/);
+  });
+});

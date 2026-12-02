@@ -30,10 +30,11 @@
   }
   function stripScheme(u) { return u.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
 
-  // The fields in the order of the owner's card design: phone, email, address, links, birthday.
+  // The fields in the order of the owner's card design: phone, email, address, links, birthday, then the handles
+  // (#2019: "Socials @..." is the last line of the design; the manifest lists it first because that is the vCard order).
   function fieldsOf(contact, links) {
-    var f = [], a = contact.address;
-    if (contact.tel) f.push({ label: 'Phone', text: contact.tel, copy: contact.tel, href: 'tel:' + contact.tel.replace(/\s+/g, '') });
+    var f = [], handles = [], a = contact.address;
+    if (contact.tel) f.push({ label: 'Phone', nowrap: true, text: contact.tel, copy: contact.tel, href: 'tel:' + contact.tel.replace(/\s+/g, '') });
     if (contact.email) f.push({ label: 'Email', text: contact.email, copy: contact.email, href: 'mailto:' + contact.email });
     if (a) {
       var addr = [a.street, a.city, a.country].filter(Boolean).join(', ');
@@ -44,10 +45,10 @@
       var e = u.ref ? links[u.ref] : u;
       if (!e) return;
       if (/^https?:\/\//.test(e.value)) f.push({ label: e.type, text: stripScheme(e.value), copy: e.value, href: e.value });
-      else f.push({ label: e.type, text: e.type + ' ' + e.value, copy: e.value });
+      else handles.push({ label: e.type, text: e.type + ' ' + e.value, copy: e.value });
     });
     if (contact.birthday) f.push({ label: 'Birthday', text: 'BDAY ' + contact.birthday, copy: contact.birthday });
-    return f;
+    return f.concat(handles);
   }
 
   function build(manifest, card) {
@@ -64,6 +65,23 @@
     art.dataset.accent = card.id;
     art.setAttribute('aria-label', card.title + ': ' + contact.displayName);
 
+    // #2019 the QR comes first in the DOM so that on a phone it floats at the right of the name and the first lines,
+    // as in the owner's design; it is a button: a tap enlarges it to the card's width for scanning, a second tap restores it.
+    if (qr) {
+      var box = el('button', 'vc-qr');
+      box.type = 'button';
+      box.setAttribute('aria-pressed', 'false');
+      box.setAttribute('aria-label', 'QR code of the ' + card.title + ' vCard, tap to enlarge');
+      var img = el('img');
+      img.src = pub + '/' + qr.output; img.width = 800; img.height = 800;
+      img.alt = 'QR code of the ' + card.title + ' vCard: scan it to add ' + contact.displayName + ' to your contacts';
+      box.appendChild(img);
+      box.addEventListener('click', function () {
+        var big = art.classList.toggle('vc-card--qr-big');
+        box.setAttribute('aria-pressed', big ? 'true' : 'false');
+      });
+      art.appendChild(box);
+    }
     var main = el('div', 'vc-main');
     main.appendChild(el('h1', 'vc-name', contact.displayName));
     var sub = [contact.title, contact.role].filter(Boolean);
@@ -74,7 +92,7 @@
       var b = el('button', 'vc-copy');
       b.type = 'button';
       b.setAttribute('aria-label', 'Copy ' + fd.label + ': ' + fd.copy);
-      b.appendChild(el('span', '', fd.text));
+      b.appendChild(el('span', fd.nowrap ? 'vc-nowrap' : '', fd.text));
       b.insertAdjacentHTML('beforeend', COPY_SVG);
       b.addEventListener('click', function () {
         copyText(fd.copy).then(function () {
@@ -95,14 +113,6 @@
     main.appendChild(ul);
     art.appendChild(main);
 
-    if (qr) {
-      var box = el('div', 'vc-qr');
-      var img = el('img');
-      img.src = pub + '/' + qr.output; img.width = 800; img.height = 800;
-      img.alt = 'QR code of the ' + card.title + ' vCard: scan it to add ' + contact.displayName + ' to your contacts';
-      box.appendChild(img);
-      art.appendChild(box);
-    }
     art.appendChild(el('div', 'vc-label', card.label || 'VCARD'));
     root.appendChild(art);
 
@@ -122,7 +132,7 @@
     root.appendChild(actions);
     toastEl = el('p', 'vc-toast'); toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
     root.appendChild(toastEl);
-    root.appendChild(el('p', 'vc-hint', 'Tap a line to copy it, the arrow opens it. Scan the QR or download the .vcf to add the contact.'));
+    root.appendChild(el('p', 'vc-hint', 'Tap a line to copy it, the arrow opens it. Tap the QR to enlarge it, scan it or download the .vcf to add the contact.'));
     document.title = card.title + ' | ' + contact.displayName;
   }
 

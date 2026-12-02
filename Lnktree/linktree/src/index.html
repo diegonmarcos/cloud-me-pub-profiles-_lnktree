@@ -47,6 +47,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=0.5, minimum-scale=0.3, maximum-scale=2.0, user-scalable=yes">
+    <!-- #2019 this page is its own dark design: declaring it keeps a browser's auto dark mode (Android WebView algorithmic darkening, Chrome auto-dark) from re-colouring it. Without it the icon images were inverted by the browser and then again by the page's own filter: invert(1), so they rendered black. -->
+    <meta name="color-scheme" content="dark">
     <title>DNM | Linktree</title>
     <meta name="description" content="Product & Software Engineer, Venture Capital & Portfolio Manager Analyst, Civil Engineer B.Sc. | Berlin, Germany">
     <link rel="icon" type="image/jpeg" href="public/favicon.jpg">

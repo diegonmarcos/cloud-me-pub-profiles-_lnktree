@@ -65,3 +65,38 @@ describe('#2002 icon colour per theme', () => {
     expect(lightStillInverts(light.replace(/filter:\s*invert\(1\) !important/g, 'filter: none'))).toBe(false);
   });
 });
+
+// #2019 The icons were still BLACK inside the Cloud Me app after #2002. Proven cause: the app's WebView allows
+// algorithmic darkening (Chromium auto dark mode) for embedded pages, and a page that does not declare a dark
+// colour scheme gets its icon-like images inverted by the browser; the page's own `filter: invert(1)` then turns
+// them black again (reproduced on the live site with CDP Emulation.setAutoDarkModeOverride; the computed filter
+// stays invert(1), so only the declaration below prevents it). Every shipped page shell must declare that it
+// supports dark, which switches the browser's darkening off for it.
+describe('#2019 every page declares its colour scheme (no browser auto-darkening)', () => {
+  const page = (f: string): string => readFileSync(resolve(__dirname, '..', 'src', f), 'utf8');
+  const declaresDark = (html: string): boolean => {
+    const head = html.slice(0, html.indexOf('</head>'));
+    const m = head.match(/<meta\s+name="color-scheme"\s+content="([^"]*)"\s*\/?>/);
+    return !!m && m[1].split(/\s+/).includes('dark');
+  };
+  const PAGES = ['index.html', 'qrcode.html', 'typescript/qrcode/qrcode.template.html', 'gh.html', 'vcard-personal.html', 'vcard-professional.html'];
+
+  for (const f of PAGES) {
+    it(`${f} declares color-scheme with dark, before any stylesheet`, () => {
+      const html = page(f);
+      expect(declaresDark(html)).toBe(true);
+      const at = html.indexOf('name="color-scheme"');
+      const css = html.search(/<link[^>]+rel="stylesheet"|<style/);
+      expect(css < 0 || at < css).toBe(true);
+    });
+  }
+  it('the main page is dark only (its icons are inverted for a dark surface in every theme but light)', () => {
+    expect(page('index.html')).toMatch(/<meta name="color-scheme" content="dark">/);
+  });
+  it('mutation: a page without the declaration, or declaring light only, is red', () => {
+    const html = page('index.html');
+    expect(declaresDark(html.replace(/<meta name="color-scheme"[^>]*>/, ''))).toBe(false);
+    expect(declaresDark(html.replace('content="dark">', 'content="light">'))).toBe(false);
+    expect(declaresDark(html.replace('content="dark">', 'content="only light">'))).toBe(false);
+  });
+});
