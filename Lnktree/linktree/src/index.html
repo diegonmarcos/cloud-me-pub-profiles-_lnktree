@@ -385,30 +385,6 @@
 
             <hr class="section-separator">
 
-            <!-- VCards Section Box (#1995): placed right after xProjects. Three pages: the QR Codes gallery, VCard Personal, VCard Professional. -->
-            <section class="section-box vcards-section" aria-label="VCards">
-                <h2 class="box-title">VCARDS</h2>
-                <nav class="vcards-grid" aria-label="VCards pages">
-                    <a class="vcards-tile" href="qrcode.html" data-vcards-page="qrcode">
-                        <img src="public/icons/qrcode.svg" alt="" width="40" height="40">
-                        <span class="vcards-tile-title">QR Codes</span>
-                        <span class="vcards-tile-sub">vCards, Linktree, Telegram, WhatsApp</span>
-                    </a>
-                    <a class="vcards-tile" href="vcard-personal.html" data-vcards-page="vcard-personal">
-                        <img src="public/icons/user.svg" alt="" width="40" height="40">
-                        <span class="vcards-tile-title">VCard Personal</span>
-                        <span class="vcards-tile-sub">Phone, email, address, socials</span>
-                    </a>
-                    <a class="vcards-tile" href="vcard-professional.html" data-vcards-page="vcard-professional">
-                        <img src="public/icons/user.svg" alt="" width="40" height="40">
-                        <span class="vcards-tile-title">VCard Professional</span>
-                        <span class="vcards-tile-sub">Title, email, LinkedIn, GitHub</span>
-                    </a>
-                </nav>
-            </section>
-
-            <hr class="section-separator">
-
             <header class="header-left">
                 <div class="header-spacer"></div>
                 <div class="profile-pic-swiper profile-pic-large">
@@ -481,6 +457,38 @@
                 <div class="swiper-pagination"></div>
                 </div>
                 <!-- End Personal Row -->
+            </section>
+
+            <hr class="section-separator">
+
+            <!-- Contact Section Box (#2040; was VCards, #1995, after xProjects): right after Personal. One page card per item,
+                 the same card component as the other sections, in this order: Professional, Personal, QR Codes.
+                 Rendered by modules/portal-render.ts from src/data/contact.json. -->
+            <section class="section-box contact-section" id="contact" aria-label="Contact">
+                <h2 class="box-title">CONTACT</h2>
+                <div class="carousel-row">
+                    <div class="swiper contact-swiper" data-carousel="contact">
+                    <div class="swiper-wrapper">
+
+                        <!-- Card 1: Professional (vcard-professional.html) -->
+                        <div data-portal-mount="contact-professional"></div>
+
+                        <!-- Card 2: Personal (vcard-personal.html) -->
+                        <div data-portal-mount="contact-personal"></div>
+
+                        <!-- Card 3: QR Codes (qrcode.html) -->
+                        <div data-portal-mount="contact-qrcodes"></div>
+
+                    </div>
+                    <!-- End Contact Swiper Wrapper -->
+
+                    <!-- Navigation -->
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                    </div>
+                <div class="swiper-pagination"></div>
+                </div>
+                <!-- End Contact Row -->
             </section>
         </main>
 

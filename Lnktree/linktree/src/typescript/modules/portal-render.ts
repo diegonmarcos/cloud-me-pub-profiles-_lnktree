@@ -1,5 +1,5 @@
-// Declarative renderer for ALL three section-boxes — Projects,
-// Personal Profiles, Professional Profiles. Reads three JSON files, each
+// Declarative renderer for the data-driven section-boxes — Projects,
+// Personal Profiles, Professional Profiles and Contact (#2040). Reads their JSON files, each
 // describing one section with multiple slides. Hydrates any element marked
 // `data-portal-mount="<slide-id>"` with the rendered DOM tree.
 //
@@ -9,6 +9,7 @@
 import projects from '../../data/projects.json';
 import personalProfiles from '../../data/personal-profiles.json';
 import professionalProfiles from '../../data/professional-profiles.json';
+import contact from '../../data/contact.json';
 import { el } from '../utils/dom';
 import { slideCard } from './card';
 
@@ -17,7 +18,8 @@ import { slideCard } from './card';
 // --------------------------------------------------------------------------
 
 // `card` (Areas home cards, #1330): id of another card of the same carousel; the link then jumps in-page instead of opening a tab.
-export interface Link { label: string; url: string; icon: string; preview?: string; download?: string; card?: string; }
+// `target` (#2040): where a large link opens; default '_blank'. The Contact cards set '_self' for the in-site pages.
+export interface Link { label: string; url: string; icon: string; preview?: string; download?: string; card?: string; target?: string; }
 interface IconItem    { url: string; title?: string; label?: string; icon: string; preview?: string; }
 export interface Column { header: string; header_url?: string | null; links: Link[]; row?: number; }
 // `primary_link` is the single large button a tools card has always had.
@@ -110,6 +112,8 @@ const SECTIONS: SectionCfg[] = [
   professionalProfiles as unknown as SectionCfg,
   projects as unknown as SectionCfg,
   personalProfiles as unknown as SectionCfg,
+  // #2040 Contact (after Personal): one page card per item, Professional, Personal, QR Codes.
+  contact as unknown as SectionCfg,
 ];
 const SLIDES_BY_ID: Map<string, Slide> = new Map();
 for (const s of SECTIONS) for (const sl of s.slides) SLIDES_BY_ID.set(`${s.section.id}/${sl.id}`, sl);
@@ -281,7 +285,7 @@ function renderIconAnchor(it: IconItem): HTMLElement {
 }
 
 function renderLinkAnchor(link: Link): HTMLElement {
-  const attrs: Record<string, string> = { class: 'link', href: link.url, target: '_blank' };
+  const attrs: Record<string, string> = { class: 'link', href: link.url, target: link.target ?? '_blank' };
   if (link.preview) attrs['data-preview'] = link.preview;
   if (link.download) attrs['download'] = link.download;
   const a = el('a', attrs);

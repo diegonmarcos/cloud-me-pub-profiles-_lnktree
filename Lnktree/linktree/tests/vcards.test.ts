@@ -9,41 +9,115 @@ const read = (rel: string): string => readFileSync(resolve(root, rel), 'utf8');
 const html = read('src/index.html');
 const manifest = JSON.parse(read('src/typescript/qrcode/qrcodes.json'));
 
-// Every section box index.html had before #1995, in order, then VCards.
-// #2005: the Personal box moved after VCards (Prof, Areas, Proj, VCards, Pers); nothing was removed.
-const PRIOR = ['professional-profiles-section', 'areas-section', 'projects-section'];
+// Every section box index.html had before #1995, in order. #2005 moved Personal after VCards; #2040 renamed VCards to
+// Contact and moved it right AFTER Personal: Prof, Areas, Proj, Pers, Contact. Nothing was removed.
+const PRIOR = ['professional-profiles-section', 'areas-section', 'projects-section', 'personal-profiles-section'];
+const contactDeck = JSON.parse(read('src/data/contact.json'));
+// #2040 the Contact pages, in their pinned order: Professional, Personal, QR Codes.
+const CONTACT_PAGES = ['vcard-professional.html', 'vcard-personal.html', 'qrcode.html'];
+const sectionAt = (src: string, c: string): number => src.indexOf(`class="section-box ${c}"`);
+const contactMounts = (src: string): string[] => {
+  const start = sectionAt(src, 'contact-section');
+  const box = src.slice(start, src.indexOf('</section>', start));
+  return [...box.matchAll(/data-portal-mount="([\w-]+)"/g)].map((m) => m[1]);
+};
+const contactOrderOk = (src: string): boolean => {
+  const pos = [...PRIOR, 'contact-section'].map((c) => sectionAt(src, c));
+  if (!pos.every((p) => p >= 0) || pos.join() !== [...pos].sort((a, b) => a - b).join()) return false;
+  // nothing between the end of Personal and Contact but its separator
+  const between = src.slice(src.indexOf('</section>', sectionAt(src, 'personal-profiles-section')), sectionAt(src, 'contact-section'));
+  return (between.match(/<section/g) || []).length === 1;
+};
+type MenuItemT = { id: string; href?: string; label: string };
+const menuGroups = (src: string): Array<{ label: string; items: MenuItemT[] }> => {
+  const out: Array<{ label: string; items: MenuItemT[] }> = [];
+  for (const g of src.split(/\n {4}label: '/).slice(1)) {
+    const label = g.slice(0, g.indexOf("'"));
+    const items = [...g.matchAll(/\{ id: '([\w-]+)', icon: '[^']+', label: '([^']+)'(?:, href: '([^']+)')?/g)].map((m) => ({ id: m[1], label: m[2], href: m[3] }));
+    out.push({ label, items });
+  }
+  return out;
+};
+const contactGroupHrefs = (src: string): Array<string | undefined> =>
+  (menuGroups(src).find((g) => g.label === 'Contact')?.items || []).map((i) => i.href);
 
-describe('VCards nav parity (rule 16)', () => {
-  const at = (c: string): number => html.indexOf(`class="section-box ${c}"`);
-  it('all prior sections remain, in order, and VCards sits right after Proj (xPROJECTS)', () => {
-    const pos = [...PRIOR, 'vcards-section', 'personal-profiles-section'].map(at);
-    expect(pos.every((p) => p >= 0), `positions ${pos}`).toBe(true);
-    expect(pos).toEqual([...pos].sort((a, b) => a - b));
-    // nothing between the end of Proj and VCards but its separator
-    const between = html.slice(html.indexOf('</section>', at('projects-section')), at('vcards-section'));
-    expect(between.match(/<section/g)).toHaveLength(1); // only VCards' own opening tag
+describe('Contact section (#2040, was VCards #1995): position, order, one page card per item (rule 16)', () => {
+  it('all prior sections remain, in order, and Contact sits right after Personal', () => {
+    expect(contactOrderOk(html)).toBe(true);
+    expect(html).toContain('<h2 class="box-title">CONTACT</h2>');
+    expect(html).not.toContain('vcards-section');
   });
-  it('the old pages are still linked: index, qrcode, gh', () => {
-    expect(html).toContain('href="qrcode.html"');
+  it('the old pages are still linked: qrcode, gh, xPROJECTS', () => {
+    expect(html).toContain('href="qrcode.html"'); // footer Contact button
     expect(html).toContain('href="gh"');
     expect(html).toContain('<h2 class="box-title">xPROJECTS</h2>');
   });
-  it('VCards holds exactly the three pages and each exists in src', () => {
-    const start = at('vcards-section');
-    const box = html.slice(start, html.indexOf('</section>', start));
-    const hrefs = [...box.matchAll(/class="vcards-tile" href="([^"]+)"/g)].map((m) => m[1]);
-    expect(hrefs).toEqual(['qrcode.html', 'vcard-personal.html', 'vcard-professional.html']);
-    for (const h of hrefs) expect(existsSync(resolve(root, 'src', h)), h).toBe(true);
-    expect(box.indexOf('QR Codes')).toBeLessThan(box.indexOf('VCard Personal'));
-    expect(box.indexOf('VCard Personal')).toBeLessThan(box.indexOf('VCard Professional'));
+  it('Contact holds exactly three page cards, Professional, Personal, QR Codes, on the shared carousel', () => {
+    expect(contactMounts(html)).toEqual(['contact-professional', 'contact-personal', 'contact-qrcodes']);
+    expect(contactDeck.slides.map((s: { id: string }) => s.id)).toEqual(contactMounts(html));
+    expect(contactDeck.slides.map((s: { primary_link: { url: string } }) => s.primary_link.url)).toEqual(CONTACT_PAGES);
+    for (const s of contactDeck.slides) {
+      expect(s.kind, s.id).toBe('venture-card'); // the same card component as the other sections
+      expect(s.primary_link.target, s.id).toBe('_self');
+      expect(existsSync(resolve(root, 'src', s.image.src)), s.image.src).toBe(true);
+    }
+    for (const h of CONTACT_PAGES) expect(existsSync(resolve(root, 'src', h)), h).toBe(true);
+    const start = sectionAt(html, 'contact-section');
+    expect(html.slice(start, html.indexOf('</section>', start))).toContain('data-carousel="contact"');
   });
-  it('the hamburger/FAB menu keeps every previous group and item and adds VCards', () => {
+  it('every .vcf the Contact cards offer is a declared qrcode_gen output', () => {
+    const outs = manifest.vcfFiles.map((v: { output: string }) => v.output.replace(/^src\//, ''));
+    const urls = contactDeck.slides.flatMap((s: { sections: Array<{ links: Array<{ url: string }> }> }) => s.sections.flatMap((x) => x.links.map((l) => l.url)))
+      .filter((u: string) => u.endsWith('.vcf'));
+    expect(urls.length).toBe(3);
+    for (const u of urls) expect(outs, u).toContain(u);
+  });
+  it('the cards render as ordinary page cards that open the pages in the same tab', async () => {
+    const { renderSlide } = await import('../src/typescript/modules/portal-render');
+    const titles: string[] = [];
+    for (const id of contactMounts(html)) {
+      const tree = renderSlide(id) as HTMLElement;
+      expect(tree.classList.contains('swiper-slide'), id).toBe(true);
+      expect(tree.querySelector('.link-section'), id).not.toBeNull();
+      titles.push(tree.querySelector('.link-section > h2')?.textContent || '');
+      const links = [...tree.querySelectorAll('a.link')];
+      const primary = links[links.length - 1] as HTMLAnchorElement;
+      expect(primary.getAttribute('target'), id).toBe('_self');
+    }
+    expect(titles).toEqual(['PROFESSIONAL', 'PERSONAL', 'QR CODES']);
+  });
+  it('the hamburger/FAB menu keeps every previous group and item; the Contact group has the same order', () => {
     const menu = read('src/typescript/modules/menuData.ts');
     for (const id of ['btn-pixelworld', 'btn-mindmap', 'iconview-btn', 'cardview-btn', 'zoom-out-btn', 'zoom-in-btn', 'theme-switcher',
       'audio-toggle', 'commits-toggle', 'devtools-toggle', 'logcat-toggle', 'sw-reset-toggle', 'about-toggle',
       'vcards-qrcode', 'vcards-personal', 'vcards-professional']) expect(menu, id).toContain(`id: '${id}'`);
+    expect(menuGroups(menu).map((g) => g.label)).toEqual(['View', 'Contact', 'Controls', 'Theme', 'Dev']);
+    expect(contactGroupHrefs(menu)).toEqual(CONTACT_PAGES);
+    expect(menuGroups(menu).find((g) => g.label === 'Contact')?.items.map((i) => i.label)).toEqual(['VCard Professional', 'VCard Personal', 'QR Codes']);
   });
-  it('the build ships the VCards pages', () => {
+  it('mutations go red: Contact back after xPROJECTS, cards in the old order, menu in the old order', () => {
+    // Contact moved back to where VCards was (after xPROJECTS)
+    const cStart = html.lastIndexOf('<hr class="section-separator">', sectionAt(html, 'contact-section'));
+    const cEnd = html.indexOf('</section>', sectionAt(html, 'contact-section')) + '</section>'.length;
+    const block = html.slice(cStart, cEnd);
+    const without = html.slice(0, cStart) + html.slice(cEnd);
+    const pEnd = without.indexOf('</section>', sectionAt(without, 'projects-section')) + '</section>'.length;
+    const m1 = without.slice(0, pEnd) + block + without.slice(pEnd);
+    expect(m1).not.toBe(html);
+    expect(contactOrderOk(m1)).toBe(false);
+    // cards swapped (QR Codes first, as VCards had it)
+    const m2 = html.replace('data-portal-mount="contact-professional"', 'data-portal-mount="TMP"')
+      .replace('data-portal-mount="contact-qrcodes"', 'data-portal-mount="contact-professional"').replace('data-portal-mount="TMP"', 'data-portal-mount="contact-qrcodes"');
+    expect(contactMounts(m2)).not.toEqual(contactMounts(html));
+    // menu back to the #1995 order
+    const menu = read('src/typescript/modules/menuData.ts');
+    const lines = menu.split('\n');
+    const iq = lines.findIndex((l) => l.includes("id: 'vcards-qrcode'"));
+    const ip = lines.findIndex((l) => l.includes("id: 'vcards-professional'"));
+    [lines[iq], lines[ip]] = [lines[ip], lines[iq]];
+    expect(contactGroupHrefs(lines.join('\n'))).not.toEqual(CONTACT_PAGES);
+  });
+  it('the build ships the Contact pages', () => {
     const build = JSON.parse(read('build.json')).build as Array<{ mod: string; files?: string }>;
     expect(build.some((s) => s.mod === 'copy' && s.files === 'vcard-*')).toBe(true);
     expect(build.some((s) => s.mod === 'copy' && s.files === 'qrcode.html')).toBe(true);
@@ -166,13 +240,30 @@ describe('card face + actions under it (#2019)', () => {
     expect([...r.children].map((e) => e.className)).toEqual(['vc-card', 'vc-zoom', 'vc-panel', 'vc-actions', 'vc-toast', 'vc-hint']);
     expect(actions(await render(js, 'professional'))).toEqual(PRO);
   });
-  it('the page shells put the card first and keep the four page chips after it', () => {
+  // #2040 the vCard pages show ONLY the card: the face with its QR and its actions (rendered into main#vcard), plus the
+  // one way back to the Contact section. No page chips, header or other sections.
+  const shellIsCardOnly = (h: string): boolean => {
+    const body = h.slice(h.indexOf('<body'), h.indexOf('</body>')).replace(/<!--[\s\S]*?-->/g, '');
+    const tags = [...body.matchAll(/<(main|nav|section|header|footer|aside|div|a|button|h[1-6])\b[^>]*>/g)].map((m) => m[0]);
+    return tags.length === 3 && tags[0].startsWith('<main id="vcard"') && tags[1] === '<nav class="vc-back" aria-label="Back">'
+      && tags[2] === '<a href="index.html#contact">';
+  };
+  it('the page shells hold only the card and one link back to the Contact section', () => {
     for (const f of ['src/vcard-personal.html', 'src/vcard-professional.html']) {
       const h = read(f);
-      expect(h.indexOf('<main id="vcard">'), f).toBeLessThan(h.indexOf('<nav class="vc-tabs"'));
-      expect(h.slice(h.indexOf('<body'), h.indexOf('<main id="vcard">')), f).not.toMatch(/<(nav|a|button|header)\b/);
-      for (const href of ['index.html', 'qrcode.html', 'vcard-personal.html', 'vcard-professional.html']) expect(h, f).toContain(`<a href="${href}"`);
+      expect(shellIsCardOnly(h), f).toBe(true);
+      expect(h, f).not.toContain('class="vc-tabs"');
+      expect(h.indexOf('<main id="vcard">'), f).toBeLessThan(h.indexOf('<nav class="vc-back"'));
+      expect(h, f).toContain('<script src="vcard-card.js" defer></script>');
     }
+  });
+  it('mutations go red: the page chips back, an extra section', () => {
+    const h = read('src/vcard-personal.html');
+    const m1 = h.replace('</nav>', '</nav>\n    <nav class="vc-tabs" aria-label="VCards"><a href="qrcode.html">QR Codes</a></nav>');
+    expect(m1).not.toBe(h);
+    expect(shellIsCardOnly(m1)).toBe(false);
+    const m2 = h.replace('<main id="vcard">', '<header><h1>VCards</h1></header>\n    <main id="vcard">');
+    expect(shellIsCardOnly(m2)).toBe(false);
   });
   it('the card QR is the plain black-on-white code of the same vCard, no logo', async () => {
     const byId = (id: string) => manifest.qrcodes.find((q: { id: string }) => q.id === id);
@@ -221,5 +312,81 @@ describe('card face + actions under it (#2019)', () => {
     const m4 = css.replace('grid-column: 2; grid-row: 1; align-self: start;', 'grid-column: 1; grid-row: 3;');
     expect(m4).not.toBe(css);
     expect(rule(m4, '.vc-qr')).not.toMatch(/grid-column: 2; grid-row: 1/);
+  });
+});
+
+// #2040 the QR Codes page shows EVERY code of qrcodes.json as a thumbnail: its label, a tap that enlarges it, a Download
+// of the generated PNG and a Copy URL of the address it points at. The page script runs here against the real manifest.
+describe('QR Codes page: thumbnail grid of every code (#2040)', () => {
+  const tpl = read('src/typescript/qrcode/qrcode.template.html');
+  const scriptOf = (h: string): string => {
+    const s = h.lastIndexOf('<script>');
+    return h.slice(s + '<script>'.length, h.indexOf('</script>', s));
+  };
+  const bodyOf = (h: string): string => h.slice(h.indexOf('<body>') + 6, h.lastIndexOf('<script>'));
+  const renderQr = async (h: string): Promise<HTMLElement> => {
+    document.body.innerHTML = bodyOf(h);
+    (globalThis as unknown as { fetch: unknown }).fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(manifest) });
+    new Function(scriptOf(h))();
+    for (let i = 0; i < 20 && !document.querySelector('.qr-thumb'); i++) await new Promise((r) => setTimeout(r, 5));
+    return document.getElementById('qr-grid') as HTMLElement;
+  };
+  const thumbs = (g: HTMLElement): HTMLElement[] => [...g.querySelectorAll<HTMLElement>('.qr-thumb')];
+  const gridOk = (g: HTMLElement): boolean => {
+    const t = thumbs(g);
+    return t.length === manifest.qrcodes.length && t.every((c, i) => {
+      const q = manifest.qrcodes[i];
+      const dl = c.querySelector('a.qr-download');
+      return c.dataset.qr === q.id && c.querySelector('.qr-label')?.textContent === (q.title || q.id)
+        && c.querySelector('.qr-open img')?.getAttribute('src') === 'public/' + q.output
+        && dl?.getAttribute('href') === 'public/' + q.output && dl?.getAttribute('download') === q.output
+        && !!(c.querySelector('button.qr-copy') as HTMLElement | null)?.dataset.url;
+    });
+  };
+
+  it('the generated page is the template (only the title is baked in)', () => {
+    const page = read('src/qrcode.html');
+    expect(page).toBe(tpl.replace('{{title}}', manifest.page.title).replace('{{subtitle}}', manifest.page.subtitle));
+  });
+  it('one thumbnail per qrcodes.json entry, in manifest order, each with label, image, Download and Copy URL', async () => {
+    const g = await renderQr(tpl);
+    expect(thumbs(g).length).toBe(manifest.qrcodes.length);
+    expect(manifest.qrcodes.length).toBeGreaterThanOrEqual(9);
+    expect(gridOk(g)).toBe(true);
+    expect(document.getElementById('qr-count')?.textContent).toContain(String(manifest.qrcodes.length));
+  });
+  it('Copy URL carries the address the code stands for: the encoded link, or the .vcf file of a vCard code', async () => {
+    const g = await renderQr(tpl);
+    const url = (id: string): string => (g.querySelector(`.qr-thumb[data-qr="${id}"] button.qr-copy`) as HTMLElement).dataset.url || '';
+    expect(url('linktree')).toBe(manifest.links.linktree.value);
+    expect(url('whatsapp')).toBe(manifest.links.whatsapp.value);
+    expect(url('vcf')).toMatch(/\/public\/diegonmarcos-contact\.vcf$/);
+    expect(url('vcf-plain')).toMatch(/\/public\/diegonmarcos-contact\.vcf$/);
+    expect(url('vcf-pro')).toMatch(/\/public\/diegonmarcos-contact-professional\.vcf$/);
+    expect(url('vcf-photo')).toBe(manifest.links.vcard_photo_landing.value);
+  });
+  it('a tap on a thumbnail enlarges it with its label and the same actions; a tap on the backdrop closes it', async () => {
+    const g = await renderQr(tpl);
+    const modal = document.getElementById('qrModal') as HTMLElement;
+    expect(modal.classList.contains('open')).toBe(false);
+    (g.querySelector('.qr-thumb[data-qr="telegram"] .qr-open') as HTMLButtonElement).click();
+    expect(modal.classList.contains('open')).toBe(true);
+    expect(document.getElementById('modalTitle')?.textContent).toBe('Telegram');
+    expect(document.getElementById('modalImage')?.getAttribute('src')).toBe('public/qr-code-diegonmarcos-telegram.png');
+    expect(document.getElementById('modalUrl')?.textContent).toBe(manifest.links.telegram.value);
+    expect(modal.querySelectorAll('.qr-actions a.qr-download, .qr-actions button.qr-copy')).toHaveLength(2);
+    modal.click();
+    expect(modal.classList.contains('open')).toBe(false);
+  });
+  it('mutations go red: a code dropped from the grid, the Download pointing elsewhere, no Copy URL', async () => {
+    const m1 = tpl.replace('const codes = manifest.qrcodes || [];', 'const codes = (manifest.qrcodes || []).slice(1);');
+    expect(m1).not.toBe(tpl);
+    expect(gridOk(await renderQr(m1))).toBe(false);
+    const m2 = tpl.replace("dl.href = PUBLIC_DIR + '/' + qr.output;", "dl.href = '#';");
+    expect(m2).not.toBe(tpl);
+    expect(gridOk(await renderQr(m2))).toBe(false);
+    const m3 = tpl.replace('cp.dataset.url = url;', '');
+    expect(m3).not.toBe(tpl);
+    expect(gridOk(await renderQr(m3))).toBe(false);
   });
 });

@@ -97,7 +97,7 @@ describe('asset locality — data/banners.json manifest', () => {
 });
 
 describe('asset locality — slide JSONs are 100% local', () => {
-  const slideFiles = ['projects.json', 'personal-profiles.json', 'professional-profiles.json'];
+  const slideFiles = ['projects.json', 'personal-profiles.json', 'professional-profiles.json', 'contact.json'];
 
   for (const f of slideFiles) {
     it(`${f} contains zero remote image/video URLs`, () => {

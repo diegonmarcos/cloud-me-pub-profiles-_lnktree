@@ -11,12 +11,10 @@
 </head>
 <body data-card="professional">
     <main id="vcard"><noscript>This card needs JavaScript. The .vcf files are in the QR Codes page.</noscript></main>
-    <!-- #2019 the card is the first thing on the page (the DMs card and the app open straight on it); the page chips follow it -->
-    <nav class="vc-tabs" aria-label="VCards">
-        <a href="index.html">Linktree</a>
-        <a href="qrcode.html">QR Codes</a>
-        <a href="vcard-personal.html" >VCard Personal</a>
-        <a href="vcard-professional.html" aria-current="page">VCard Professional</a>
+    <!-- #2040 the page shows only the card (its face with the QR, and its actions under it). The former page chips are
+         gone from here: the Contact section of the linktree lists the three pages; this is the one way back to it. -->
+    <nav class="vc-back" aria-label="Back">
+        <a href="index.html#contact">Back to Contact</a>
     </nav>
     <script src="vcard-card.js" defer></script>
 </body>

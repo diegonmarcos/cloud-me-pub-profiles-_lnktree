@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const url = process.argv[2] || "https://linktree.diegonmarcos.com/";
 const shot = process.argv[3] || "";
-const SECTIONS = ["professional", "areas", "personal", "projects"];
+const SECTIONS = ["professional", "areas", "personal", "projects", "contact"]; // #2040 Contact runs on the same carousel
 const proxy = process.env.HTTPS_PROXY && !process.env.E2E_FETCH_VIA_NODE ? { server: process.env.HTTPS_PROXY.replace(/\/\/.*@/, "//") } : undefined;
 const browser = await chromium.launch({ ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}), ...(proxy ? { proxy } : {}) });
 

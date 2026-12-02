@@ -1,0 +1,65 @@
+{
+  "_description": "#2040 Declarative source of truth for the Contact section-box (the former VCards box, #1995). One page card per item, in this order: Professional (vcard-professional.html), Personal (vcard-personal.html), QR Codes (qrcode.html). Same card component as every other section (kind=venture-card: title, banner, grouped sections, one large primary link). `target: _self` keeps the in-site pages in the same tab. The .vcf paths repeat the outputs declared in src/typescript/qrcode/qrcodes.json vcfFiles (tests/vcards.test.ts keeps them equal).",
+  "section": { "id": "contact", "title": "Contact", "swiper_class": "contact-swiper", "box": 3 },
+  "slides": [
+    {
+      "id": "contact-professional",
+      "kind": "venture-card",
+      "slide": 0,
+      "title": "PROFESSIONAL",
+      "image": { "src": "public/images/banners/contact-professional.svg", "alt": "VCard Professional" },
+      "sections": [
+        {
+          "title": "Title, email, LinkedIn, GitHub",
+          "layout": "links",
+          "group": 0,
+          "links": [
+            { "label": "Download .vcf", "url": "public/diegonmarcos-contact-professional.vcf", "icon": "briefcase.svg", "download": "diegonmarcos-contact-professional.vcf", "target": "_self", "item": 0 }
+          ]
+        }
+      ],
+      "primary_link": { "label": "VCard Professional", "url": "vcard-professional.html", "icon": "user.svg", "target": "_self" }
+    },
+    {
+      "id": "contact-personal",
+      "kind": "venture-card",
+      "slide": 1,
+      "title": "PERSONAL",
+      "image": { "src": "public/images/banners/contact-personal.svg", "alt": "VCard Personal" },
+      "sections": [
+        {
+          "title": "Phone, email, address, socials",
+          "layout": "links",
+          "group": 0,
+          "links": [
+            { "label": "Download .vcf", "url": "public/diegonmarcos-contact.vcf", "icon": "user.svg", "download": "diegonmarcos-contact.vcf", "target": "_self", "item": 0 },
+            { "label": "Download .vcf with photo", "url": "public/diegonmarcos-contact_photo.vcf", "icon": "user.svg", "download": "diegonmarcos-contact_photo.vcf", "target": "_self", "item": 1 }
+          ]
+        }
+      ],
+      "primary_link": { "label": "VCard Personal", "url": "vcard-personal.html", "icon": "user.svg", "target": "_self" }
+    },
+    {
+      "id": "contact-qrcodes",
+      "kind": "venture-card",
+      "slide": 2,
+      "title": "QR CODES",
+      "image": { "src": "public/images/banners/contact-qrcodes.svg", "alt": "QR Codes" },
+      "sections": [
+        {
+          "title": "vCards, Linktree, Telegram, WhatsApp",
+          "layout": "tool-links",
+          "cols": 2,
+          "group": 0,
+          "links": [
+            { "label": "Linktree", "url": "https://linktree.diegonmarcos.com", "icon": "link.svg", "item": 0 },
+            { "label": "Landing Page", "url": "https://diegonmarcos.com", "icon": "world.svg", "item": 1 },
+            { "label": "Telegram", "url": "https://t.me/diegonmarcos", "icon": "brand-telegram.svg", "item": 2 },
+            { "label": "WhatsApp", "url": "https://api.whatsapp.com/send?phone=34634769833", "icon": "brand-whatsapp.svg", "item": 3 }
+          ]
+        }
+      ],
+      "primary_link": { "label": "QR Codes", "url": "qrcode.html", "icon": "qrcode.svg", "target": "_self" }
+    }
+  ]
+}

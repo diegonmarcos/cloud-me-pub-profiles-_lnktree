@@ -10,6 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import projects from '../src/data/projects.json';
 import personalProfiles from '../src/data/personal-profiles.json';
 import professionalProfiles from '../src/data/professional-profiles.json';
+import contact from '../src/data/contact.json';
 import { initPortalRender, listSlideIds, getSlide, renderSlide } from '../src/typescript/modules/portal-render';
 
 interface Link    { label: string; url: string; icon: string }
@@ -26,6 +27,7 @@ const DECKS: Record<string, Deck> = {
   'projects.json': projects as unknown as Deck,
   'personal-profiles.json': personalProfiles as unknown as Deck,
   'professional-profiles.json': professionalProfiles as unknown as Deck,
+  'contact.json': contact as unknown as Deck,
 };
 const ALL: Slide[] = Object.values(DECKS).flatMap(d => d.slides);
 const byKind = (k: string) => ALL.filter(s => s.kind === k);

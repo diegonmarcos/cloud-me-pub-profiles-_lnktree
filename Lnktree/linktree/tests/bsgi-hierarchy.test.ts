@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const dataDir = resolve(__dirname, '..', 'src', 'data');
-const files = ['projects.json', 'personal-profiles.json', 'professional-profiles.json'];
+const files = ['projects.json', 'personal-profiles.json', 'professional-profiles.json', 'contact.json'];
 
 interface Item   { item: number; [k: string]: unknown }
 interface Group  { group: number; links?: Item[]; items?: Item[]; icon_links?: Item[]; grid_groups?: Item[][] }
@@ -80,10 +80,10 @@ describe('b-s-g-i hierarchy — every node carries its scoped number', () => {
     });
   }
 
-  it('all 3 boxes carry distinct box numbers (0, 1, 2)', () => {
+  it('all 4 boxes carry distinct box numbers (0, 1, 2 and, since #2040, 3 = Contact)', () => {
     const boxes = files.map(f => (JSON.parse(readFileSync(resolve(dataDir, f), 'utf8')) as SectionCfg).section.box);
-    expectUnique(boxes, 'box numbers across all 3 files');
-    expect(boxes.sort()).toEqual([0, 1, 2]);
+    expectUnique(boxes, 'box numbers across all 4 files');
+    expect(boxes.sort()).toEqual([0, 1, 2, 3]);
   });
 
   it('SUITE address resolves to the expected composite', () => {

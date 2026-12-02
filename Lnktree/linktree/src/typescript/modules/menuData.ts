@@ -29,12 +29,13 @@ export const MENU_GROUPS: MenuGroup[] = [
     ],
   },
   {
-    // #1995 the same three pages as the VCards section box (after xProjects in index.html).
-    label: 'VCards',
+    // #2040 Contact (was VCards, #1995): the same three pages as the Contact section box (after Personal in
+    // index.html), in the same order: Professional, Personal, QR Codes. The ids are unchanged.
+    label: 'Contact',
     items: [
-      { id: 'vcards-qrcode', icon: 'qrcode.svg', label: 'QR Codes', href: 'qrcode.html' },
+      { id: 'vcards-professional', icon: 'briefcase.svg', label: 'VCard Professional', href: 'vcard-professional.html' },
       { id: 'vcards-personal', icon: 'user.svg', label: 'VCard Personal', href: 'vcard-personal.html' },
-      { id: 'vcards-professional', icon: 'user.svg', label: 'VCard Professional', href: 'vcard-professional.html' },
+      { id: 'vcards-qrcode', icon: 'qrcode.svg', label: 'QR Codes', href: 'qrcode.html' },
     ],
   },
   {
