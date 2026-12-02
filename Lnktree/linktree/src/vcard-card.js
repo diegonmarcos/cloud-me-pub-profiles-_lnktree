@@ -34,7 +34,7 @@
   // (#2019: "Socials @..." is the last line of the design; the manifest lists it first because that is the vCard order).
   function fieldsOf(contact, links) {
     var f = [], handles = [], a = contact.address;
-    if (contact.tel) f.push({ label: 'Phone', nowrap: true, text: contact.tel, copy: contact.tel, href: 'tel:' + contact.tel.replace(/\s+/g, '') });
+    if (contact.tel) f.push({ label: 'Phone', text: contact.tel, copy: contact.tel, href: 'tel:' + contact.tel.replace(/\s+/g, '') });
     if (contact.email) f.push({ label: 'Email', text: contact.email, copy: contact.email, href: 'mailto:' + contact.email });
     if (a) {
       var addr = [a.street, a.city, a.country].filter(Boolean).join(', ');
@@ -61,38 +61,59 @@
 
     var root = document.getElementById('vcard');
     root.innerHTML = '';
+    var fields = fieldsOf(contact, links);
+
+    // #2019 THE CARD FACE, as the owner's design: one landscape card, name and lines at the left, the QR in a white tile at the
+    // right, the label bottom left. Nothing else is drawn on it (no icons, no chips); its sizes are in container units, so the
+    // same card scales to any width (vcard-card.css) instead of restacking on a phone.
     var art = el('article', 'vc-card');
     art.dataset.accent = card.id;
     art.setAttribute('aria-label', card.title + ': ' + contact.displayName);
-
-    // #2019 the QR comes first in the DOM so that on a phone it floats at the right of the name and the first lines,
-    // as in the owner's design; it is a button: a tap enlarges it to the card's width for scanning, a second tap restores it.
-    if (qr) {
-      var box = el('button', 'vc-qr');
-      box.type = 'button';
-      box.setAttribute('aria-pressed', 'false');
-      box.setAttribute('aria-label', 'QR code of the ' + card.title + ' vCard, tap to enlarge');
-      var img = el('img');
-      img.src = pub + '/' + qr.output; img.width = 800; img.height = 800;
-      img.alt = 'QR code of the ' + card.title + ' vCard: scan it to add ' + contact.displayName + ' to your contacts';
-      box.appendChild(img);
-      box.addEventListener('click', function () {
-        var big = art.classList.toggle('vc-card--qr-big');
-        box.setAttribute('aria-pressed', big ? 'true' : 'false');
-      });
-      art.appendChild(box);
-    }
+    var face = el('div', 'vc-face');
     var main = el('div', 'vc-main');
     main.appendChild(el('h1', 'vc-name', contact.displayName));
-    var sub = [contact.title, contact.role].filter(Boolean);
-    sub.forEach(function (t) { main.appendChild(el('p', 'vc-sub', t)); });
+    [contact.title, contact.role].filter(Boolean).forEach(function (t) { main.appendChild(el('p', 'vc-sub', t)); });
+    var lines = el('ul', 'vc-lines');
+    fields.forEach(function (fd) { lines.appendChild(el('li', '', fd.text)); });
+    main.appendChild(lines);
+    face.appendChild(main);
+    if (qr) {
+      var qrSrc = pub + '/' + qr.output;
+      var qrAlt = 'QR code of the ' + card.title + ' vCard: scan it to add ' + contact.displayName + ' to your contacts';
+      var box = el('button', 'vc-qr');
+      box.type = 'button';
+      box.setAttribute('aria-label', 'QR code of the ' + card.title + ' vCard, tap to enlarge');
+      var img = el('img');
+      img.src = qrSrc; img.width = 800; img.height = 800; img.alt = qrAlt;
+      box.appendChild(img);
+      // a tap shows the code large over the page (the card face itself never changes), a second tap or Escape closes it
+      var zoom = el('button', 'vc-zoom');
+      zoom.type = 'button'; zoom.hidden = true;
+      zoom.setAttribute('aria-label', 'Close the enlarged QR code');
+      var big = el('img');
+      big.src = qrSrc; big.width = 800; big.height = 800; big.alt = qrAlt;
+      zoom.appendChild(big);
+      box.addEventListener('click', function () { zoom.hidden = false; zoom.focus(); });
+      zoom.addEventListener('click', function () { zoom.hidden = true; box.focus(); });
+      zoom.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { zoom.hidden = true; box.focus(); } });
+      face.appendChild(box);
+    }
+    face.appendChild(el('div', 'vc-label', card.label || 'VCARD'));
+    art.appendChild(face);
+    root.appendChild(art);
+    if (qr) root.appendChild(zoom);
+
+    // The per-line actions live UNDER the card (rule 16: nothing removed, only moved off the face): tap a line to copy it, the arrow opens it.
+    var panel = el('section', 'vc-panel');
+    panel.setAttribute('aria-label', 'Copy or open a line of the card');
     var ul = el('ul', 'vc-fields');
-    fieldsOf(contact, links).forEach(function (fd) {
+    fields.forEach(function (fd) {
       var li = el('li');
       var b = el('button', 'vc-copy');
       b.type = 'button';
       b.setAttribute('aria-label', 'Copy ' + fd.label + ': ' + fd.copy);
-      b.appendChild(el('span', fd.nowrap ? 'vc-nowrap' : '', fd.text));
+      b.appendChild(el('small', 'vc-field-label', fd.label));
+      b.appendChild(el('span', '', fd.text));
       b.insertAdjacentHTML('beforeend', COPY_SVG);
       b.addEventListener('click', function () {
         copyText(fd.copy).then(function () {
@@ -110,11 +131,8 @@
       }
       ul.appendChild(li);
     });
-    main.appendChild(ul);
-    art.appendChild(main);
-
-    art.appendChild(el('div', 'vc-label', card.label || 'VCARD'));
-    root.appendChild(art);
+    panel.appendChild(ul);
+    root.appendChild(panel);
 
     var actions = el('div', 'vc-actions');
     if (vcfName) {
@@ -132,7 +150,7 @@
     root.appendChild(actions);
     toastEl = el('p', 'vc-toast'); toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
     root.appendChild(toastEl);
-    root.appendChild(el('p', 'vc-hint', 'Tap a line to copy it, the arrow opens it. Tap the QR to enlarge it, scan it or download the .vcf to add the contact.'));
+    root.appendChild(el('p', 'vc-hint', 'Tap a line of the list to copy it, the arrow opens it. Tap the QR to enlarge it, scan it or download the .vcf to add the contact.'));
     document.title = card.title + ' | ' + contact.displayName;
   }
 

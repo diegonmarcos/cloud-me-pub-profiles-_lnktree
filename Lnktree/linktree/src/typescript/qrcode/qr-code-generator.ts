@@ -100,6 +100,8 @@ interface QrSpec {
     output: string;
     source: QrSource;
     style?: StyleOptions;
+    /** #2019 per-entry level (the plain card QRs carry no logo, so M is enough and the code is less dense); defaults.errorCorrectionLevel otherwise. */
+    errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H';
 }
 
 interface ManifestDefaults {
@@ -444,7 +446,7 @@ async function generateOne(
 
     const size = defaults.size ?? 800;
     const margin = defaults.margin ?? 4;
-    const ecLevel = defaults.errorCorrectionLevel ?? 'H';
+    const ecLevel = spec.errorCorrectionLevel ?? defaults.errorCorrectionLevel ?? 'H';
 
     // Merge chain: defaults.style → defaults.styleByCategory[category] → spec.style.
     // Lets a "category" tag (e.g., 'vcard', 'web', 'social') swap out the palette

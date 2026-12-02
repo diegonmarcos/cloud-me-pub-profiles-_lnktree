@@ -69,8 +69,8 @@
   },
   "_doc_cards": "#1995 The VCards pages (vcard-personal.html, vcard-professional.html; shell + vcard-card.js/css) render these at runtime: contact = primary 'contact' or a key of 'contacts'; qr / vcf = ids of the qrcodes / vcfFiles entries the card shows and downloads.",
   "cards": [
-    { "id": "personal",     "title": "VCard Personal",     "label": "VCARD", "contact": "",             "qr": "vcf",     "vcf": "plain",        "vcfPhoto": "photo" },
-    { "id": "professional", "title": "VCard Professional", "label": "VCARD PRO", "contact": "professional", "qr": "vcf-pro", "vcf": "professional" }
+    { "id": "personal",     "title": "VCard Personal",     "label": "VCARD", "contact": "",             "qr": "vcf-plain",     "vcf": "plain",        "vcfPhoto": "photo" },
+    { "id": "professional", "title": "VCard Professional", "label": "VCARD PRO", "contact": "professional", "qr": "vcf-pro-plain", "vcf": "professional" }
   ],
   "vcfFiles": [
     {
@@ -103,6 +103,13 @@
     },
     "_doc_styleByCategory": "Per-category palettes — looked up via each qrcode's 'category' field. Merged on top of defaults.style; per-entry 'style' overrides on top of that.",
     "styleByCategory": {
+      "vcard-plain": {
+        "_doc": "#2019 the code printed on the VCards card faces (vcard-personal.html / vcard-professional.html): plain black modules on white, no logo (image \"\" switches the brand image off), as in the owner's card design. Same payload as the styled vCard codes.",
+        "image": "",
+        "dotsOptions": { "type": "square", "color": "#000000" },
+        "cornersSquareOptions": { "type": "square", "color": "#000000" },
+        "cornersDotOptions": { "type": "square", "color": "#000000" }
+      },
       "vcard": {
         "_doc": "Obsidian magenta range — warm / personal (contact card).",
         "dotsOptions": {
@@ -188,6 +195,8 @@
       "output": "qr-code-diegonmarcos-vcf-professional.png",
       "source": { "type": "vcard", "includePhoto": false, "contact": "professional" }
     },
+    { "id": "vcf-plain", "category": "vcard-plain", "title": "vCard B/W", "output": "qr-code-diegonmarcos-vcf-plain.png", "errorCorrectionLevel": "M", "source": { "type": "vcard", "includePhoto": false } },
+    { "id": "vcf-pro-plain", "category": "vcard-plain", "title": "vCard Professional B/W", "output": "qr-code-diegonmarcos-vcf-professional-plain.png", "errorCorrectionLevel": "M", "source": { "type": "vcard", "includePhoto": false, "contact": "professional" } },
     {
       "id": "vcf-photo",
       "category": "vcard",

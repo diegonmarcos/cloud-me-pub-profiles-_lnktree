@@ -30,42 +30,54 @@ a, button { font: inherit; }
 .vc-tabs a[aria-current="page"] { background: #7c3aed; color: #fff; border-color: transparent; }
 .vc-tabs a:hover { filter: brightness(1.15); }
 
-.vc-card {
-  --g1: #8350f2; --g2: #7c3aed; --g3: #6d28d9;
-  position: relative; width: 100%; max-width: 760px; color: #fff; border-radius: 28px;
-  padding: clamp(1.1rem, 4vw, 2rem); display: grid; grid-template-columns: 1fr auto; gap: 1rem 1.5rem; align-items: start;
-  background: radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, .14), transparent 55%),
-              linear-gradient(135deg, var(--g1) 0%, var(--g2) 55%, var(--g3) 100%);
+/* #2019 THE CARD FACE (the owner's design): one landscape card on every screen, name and lines at the left, the QR in a white
+   rounded tile at the right, the label bottom left, nothing else on it. .vc-card is the size container; every size on the face is
+   in cqw (1% of the card's width), so the card scales to the screen as a whole and never restacks. The vw values just before
+   each cqw one are the fallback of a browser without container units (the card is about 94vw wide on a phone). */
+.vc-card { width: 100%; max-width: 760px; container-type: inline-size; }
+.vc-face {
+  --g1: #8f5cf7; --g2: #a36bf7; --g3: #7c3aed;
+  display: grid; grid-template-columns: minmax(0, 1fr) 28vw; grid-template-columns: minmax(0, 1fr) 30cqw; grid-template-rows: 1fr auto;
+  column-gap: 2.8vw; column-gap: 3cqw; aspect-ratio: 2 / 1; color: #fff; overflow: hidden;
+  padding: 4.3vw 4.7vw 3.4vw 5vw; padding: 4.6cqw 5cqw 3.6cqw 5.4cqw; border-radius: 4.7vw; border-radius: 5cqw;
+  background: linear-gradient(115deg, var(--g1) 0%, var(--g2) 45%, var(--g3) 100%);
   box-shadow: 0 18px 50px rgba(76, 29, 149, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
 }
-.vc-card[data-accent="professional"] { --g1: #4f56e8; --g2: #4338ca; --g3: #312e81; box-shadow: 0 18px 50px rgba(49, 46, 129, .5), inset 0 1px 0 rgba(255, 255, 255, .25); }
-.vc-name { font-size: clamp(1.35rem, 4.6vw, 2rem); font-weight: 800; font-style: italic; letter-spacing: .01em; line-height: 1.15; }
-.vc-sub { margin-top: .2rem; font-size: .95rem; font-weight: 600; opacity: .95; }
-.vc-fields { list-style: none; margin-top: .75rem; display: grid; gap: .1rem; }
-.vc-fields li { display: flex; align-items: center; gap: .25rem; min-width: 0; }
-.vc-copy {
-  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; max-width: 100%; padding: .15rem .55rem; margin-left: -.55rem;
-  background: transparent; border: 0; color: inherit; cursor: pointer; text-align: left; border-radius: 10px;
-  font-size: clamp(.86rem, 2.9vw, 1rem); font-style: italic; font-weight: 500; overflow-wrap: anywhere;
-}
-.vc-copy svg { flex: none; width: 15px; height: 15px; opacity: .0; transition: opacity .15s; }
-.vc-copy:hover, .vc-copy:focus-visible { background: rgba(255, 255, 255, .16); }
-.vc-copy:hover svg, .vc-copy:focus-visible svg, .vc-copy[data-done] svg { opacity: .95; }
-@media (hover: none) { .vc-copy svg { opacity: .6; } }
-.vc-open {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px;
-  color: #fff; text-decoration: none; opacity: .85;
-}
-.vc-open:hover, .vc-open:focus-visible { background: rgba(255, 255, 255, .16); opacity: 1; }
-.vc-open svg { width: 16px; height: 16px; }
-/* #2019 the QR is the first child (a button: tap enlarges it); the grid still puts it at the right of the text, as in the owner's design */
+.vc-card[data-accent="professional"] .vc-face { --g1: #5a61ec; --g2: #5b54e6; --g3: #3b34b8; box-shadow: 0 18px 50px rgba(49, 46, 129, .5), inset 0 1px 0 rgba(255, 255, 255, .25); }
 .vc-main { grid-column: 1; grid-row: 1; min-width: 0; }
-.vc-qr { grid-column: 2; grid-row: 1; display: block; border: 0; cursor: zoom-in; background: #fff; border-radius: 18px; padding: .6rem; width: clamp(150px, 30vw, 230px); box-shadow: 0 6px 20px rgba(0, 0, 0, .3); }
-.vc-card--qr-big { grid-template-columns: 1fr; }
-.vc-card--qr-big .vc-qr { grid-column: 1; grid-row: 1; justify-self: center; width: min(100%, 420px); cursor: zoom-out; }
-.vc-card--qr-big .vc-main { grid-row: 2; }
-.vc-qr img { display: block; width: 100%; height: auto; border-radius: 10px; }
-.vc-label { grid-column: 1 / -1; font-style: italic; font-weight: 800; letter-spacing: .08em; opacity: .85; font-size: .95rem; }
+.vc-name { font-size: 3.9vw; font-size: 4.1cqw; font-weight: 800; font-style: italic; letter-spacing: .01em; line-height: 1.15; white-space: nowrap; }
+.vc-sub { font-size: 2vw; font-size: 2.15cqw; font-weight: 600; line-height: 1.3; white-space: nowrap; opacity: .95; }
+.vc-lines { list-style: none; margin-top: .9vw; margin-top: 1cqw; }
+.vc-lines li { font-size: 2.2vw; font-size: 2.35cqw; line-height: 1.42; font-style: italic; font-weight: 500; white-space: nowrap; opacity: .96; }
+.vc-qr {
+  grid-column: 2; grid-row: 1; align-self: start; display: block; width: 100%; border: 0; cursor: zoom-in; background: #fff;
+  padding: 1.3vw; padding: 1.4cqw; border-radius: 2.4vw; border-radius: 2.6cqw; box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+}
+.vc-qr img { display: block; width: 100%; height: auto; }
+.vc-label { grid-column: 1 / -1; grid-row: 2; font-size: 2.2vw; font-size: 2.35cqw; font-style: italic; font-weight: 800; letter-spacing: .04em; opacity: .8; }
+
+/* the enlarged QR (a tap on the card's code): over the page, a tap or Escape closes it */
+.vc-zoom { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 6vw; border: 0; background: rgba(10, 4, 24, .88); cursor: zoom-out; }
+.vc-zoom[hidden] { display: none; }
+.vc-zoom img { display: block; width: min(88vw, 76vh, 560px); height: auto; background: #fff; padding: 14px; border-radius: 18px; }
+
+/* The per-line actions, UNDER the card (nothing removed: they used to sit on the face): the whole line copies, the arrow opens. */
+.vc-panel { width: 100%; max-width: 760px; border: 1px solid var(--line); border-radius: 18px; background: var(--btn-bg); padding: .25rem .5rem; }
+.vc-fields { list-style: none; }
+.vc-fields li { display: flex; align-items: center; gap: .25rem; min-width: 0; border-top: 1px solid var(--line); }
+.vc-fields li:first-child { border-top: 0; }
+.vc-copy {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .5rem; min-height: 48px; min-width: 0; padding: .35rem .5rem;
+  background: transparent; border: 0; color: var(--ink); cursor: pointer; text-align: left; border-radius: 10px; font-size: .95rem; overflow-wrap: anywhere;
+}
+.vc-field-label { grid-column: 1; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.vc-copy span { grid-column: 1; font-style: italic; font-weight: 500; }
+.vc-copy svg { grid-column: 2; grid-row: 1 / span 2; width: 16px; height: 16px; opacity: .7; }
+.vc-copy:hover, .vc-copy:focus-visible, .vc-copy[data-done] { background: var(--btn-bg); }
+.vc-copy[data-done] svg { opacity: 1; }
+.vc-open { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: var(--ink); text-decoration: none; opacity: .85; }
+.vc-open:hover, .vc-open:focus-visible { background: var(--btn-bg); opacity: 1; }
+.vc-open svg { width: 16px; height: 16px; }
 
 .vc-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; width: 100%; max-width: 760px; }
 .vc-btn {
@@ -77,23 +89,5 @@ a, button { font: inherit; }
 .vc-toast { min-height: 1.4rem; font-size: .9rem; color: var(--muted); text-align: center; }
 .vc-hint { font-size: .85rem; color: var(--muted); text-align: center; max-width: 760px; }
 
-/* #2019 phone: the card keeps the design's shape, QR at the top right of the name and the first lines (a float, so the
-   lines below it use the full width); the stacked layout it replaces put the QR above the name. */
-@media (max-width: 560px) {
-  .vc-card { display: flow-root; border-radius: 24px; padding: 1.1rem 1rem 1rem 1.15rem; }
-  .vc-qr { float: right; width: clamp(104px, 31vw, 160px); padding: .4rem; border-radius: 14px; margin: 0 0 .5rem .5rem; }
-  .vc-qr img { border-radius: 8px; }
-  .vc-name { font-size: clamp(1.3rem, 6.2vw, 1.6rem); }
-  .vc-sub { font-size: .88rem; }
-  .vc-fields { margin-top: .5rem; display: block; }   /* block, not grid: each line is its own box, so only the lines beside the QR are narrowed */
-  .vc-fields li { gap: 0; }
-  .vc-copy { font-size: clamp(.76rem, 3.4vw, .95rem); padding-right: .15rem; gap: 0; }
-  .vc-copy svg { display: none; }   /* the whole line is the copy target (hint below the card); the glyph would cost the width the lines beside the QR need */
-  .vc-copy[data-done] { background: rgba(255, 255, 255, .22); }
-  .vc-nowrap { white-space: nowrap; }
-  .vc-open { width: 30px; }
-  .vc-label { margin-top: .9rem; clear: both; }
-  .vc-card--qr-big .vc-qr { float: none; width: 100%; margin: 0 0 1rem; padding: .6rem; }
-}
-@media (prefers-reduced-motion: reduce) { .vc-btn:hover { transform: none; } .vc-copy svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .vc-btn:hover { transform: none; } }
 #vcard { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 1rem; }

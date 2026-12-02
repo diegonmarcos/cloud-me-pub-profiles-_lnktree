@@ -105,10 +105,12 @@ describe('generated vCards + QRs (after qrcode_gen)', () => {
   }
 });
 
-// #2019 the card follows the owner's design on a phone: QR at the right of the name (first in the DOM, floated right
-// under 560px), the lines in the design's order with the socials handle last, "VCARD" bottom left. The renderer runs
-// here against the real manifest in jsdom; the mutated copies prove each assertion can go red.
-describe('card renderer + phone layout (#2019)', () => {
+// #2019 the card face is the owner's design on every screen: ONE landscape card (2:1, sized in container units so it scales
+// to the width and never restacks), name and lines at the left in the design's order (socials handle last), a plain
+// black-on-white QR in a white tile at the right, the label bottom left, and nothing else on the face. The per-line copy /
+// open actions, the downloads, the hint and the page chips are all still on the page, under the card (rule 16).
+// The renderer runs here against the real manifest in jsdom; the mutated copies prove each assertion can go red.
+describe('card face + actions under it (#2019)', () => {
   const js = read('src/vcard-card.js');
   const css = read('src/vcard-card.css');
   const render = async (src: string, card: string): Promise<HTMLElement> => {
@@ -117,61 +119,107 @@ describe('card renderer + phone layout (#2019)', () => {
     (globalThis as unknown as { fetch: unknown }).fetch = () => Promise.resolve({ json: () => Promise.resolve(manifest) });
     new Function(src)();
     for (let i = 0; i < 20 && !document.querySelector('.vc-card'); i++) await new Promise((r) => setTimeout(r, 5));
-    return document.querySelector('.vc-card') as HTMLElement;
+    return document.getElementById('vcard') as HTMLElement;
   };
-  const lines = (c: HTMLElement): string[] => [...c.querySelectorAll('.vc-fields li .vc-copy span')].map((s) => s.textContent || '');
+  const face = (root: HTMLElement): string[] => [...root.querySelectorAll('.vc-face .vc-lines li')].map((s) => s.textContent || '');
+  const actions = (root: HTMLElement): string[] => [...root.querySelectorAll('.vc-panel .vc-fields li .vc-copy span')].map((s) => s.textContent || '');
   const DESIGN = ['+34 634 76 98 33', 'me@diegonmarcos.com', 'Harzer Straße 42, Berlin, Germany', 'linktree.diegonmarcos.com', 't.me/diegonmarcos',
     'api.whatsapp.com/send?phone=34634769833', 'diegonmarcos.com', 'BDAY 1987-07-18', 'Socials @diegonmarcos'];
-  const phone = (s: string): string => {
-    const i = s.indexOf('@media (max-width: 560px)');
-    return i < 0 ? '' : s.slice(i, s.indexOf('\n}', i));
+  const PRO = ['me@diegonmarcos.com', 'Berlin, Germany', 'diegonmarcos.com', 'linkedin.com/in/diegonmarcos', 'github.com/diegonmarcos', 'diegonmarcos.github.io/cv_web', 'linktree.diegonmarcos.com'];
+  const rule = (s: string, sel: string): string => {
+    const i = s.indexOf('\n' + sel + ' {');
+    return i < 0 ? '' : s.slice(i, s.indexOf('}', i));
+  };
+  // the face is clean when it holds only text, the QR button and the label: no per-line button, link or icon
+  const faceIsClean = (root: HTMLElement): boolean => {
+    const f = root.querySelector('.vc-face') as HTMLElement;
+    return !!f && f.querySelectorAll('a, svg, .vc-copy, .vc-open, nav').length === 0 && f.querySelectorAll('button').length === 1;
   };
 
-  it('personal card: name, the nine lines in the design order (socials handle last), QR first, VCARD label last', async () => {
-    const c = await render(js, 'personal');
-    expect(c.querySelector('.vc-name')?.textContent).toBe('Diego Coelho Marcos');
-    expect(lines(c)).toEqual(DESIGN);
-    expect([...c.children].map((e) => e.className)).toEqual(['vc-qr', 'vc-main', 'vc-label']);
-    expect(c.querySelector('.vc-label')?.textContent).toBe('VCARD');
-    expect(c.querySelector('.vc-qr img')?.getAttribute('src')).toBe('public/' + manifest.qrcodes.find((q: { id: string }) => q.id === 'vcf').output);
+  it('personal face: name, the nine lines in the design order (single Germany, socials handle last), QR, VCARD', async () => {
+    const r = await render(js, 'personal');
+    expect(r.querySelector('.vc-face .vc-name')?.textContent).toBe('Diego Coelho Marcos');
+    expect(face(r)).toEqual(DESIGN);
+    expect([...(r.querySelector('.vc-face') as HTMLElement).children].map((e) => e.className)).toEqual(['vc-main', 'vc-qr', 'vc-label']);
+    expect(r.querySelector('.vc-label')?.textContent).toBe('VCARD');
+    expect(faceIsClean(r)).toBe(true);
   });
-  it('professional card is the counterpart: name, title and role, its links, QR first, VCARD PRO', async () => {
-    const c = await render(js, 'professional');
-    expect(c.dataset.accent).toBe('professional');
-    expect(c.querySelector('.vc-name')?.textContent).toBe('Diego Nepomuceno Marcos');
-    expect([...c.querySelectorAll('.vc-sub')].map((e) => e.textContent)).toEqual(['Product & Software Engineer', 'Venture Capital & Portfolio Management Analyst']);
-    expect(lines(c)).toEqual(['me@diegonmarcos.com', 'Berlin, Germany', 'diegonmarcos.com', 'linkedin.com/in/diegonmarcos', 'github.com/diegonmarcos', 'diegonmarcos.github.io/cv_web', 'linktree.diegonmarcos.com']);
-    expect([...c.children].map((e) => e.className)).toEqual(['vc-qr', 'vc-main', 'vc-label']);
-    expect(c.querySelector('.vc-label')?.textContent).toBe('VCARD PRO');
+  it('professional face is the counterpart: name, title and role, its lines, QR, VCARD PRO', async () => {
+    const r = await render(js, 'professional');
+    expect((r.querySelector('.vc-card') as HTMLElement).dataset.accent).toBe('professional');
+    expect(r.querySelector('.vc-face .vc-name')?.textContent).toBe('Diego Nepomuceno Marcos');
+    expect([...r.querySelectorAll('.vc-face .vc-sub')].map((e) => e.textContent)).toEqual(['Product & Software Engineer', 'Venture Capital & Portfolio Management Analyst']);
+    expect(face(r)).toEqual(PRO);
+    expect(r.querySelector('.vc-label')?.textContent).toBe('VCARD PRO');
+    expect(faceIsClean(r)).toBe(true);
   });
-  it('a tap on the QR enlarges it and a second tap restores it', async () => {
-    const c = await render(js, 'personal');
-    const qr = c.querySelector('.vc-qr') as HTMLButtonElement;
-    expect(qr.tagName).toBe('BUTTON');
+  it('nothing removed: every line keeps its copy action and its open link, under the card; downloads and hint follow', async () => {
+    const r = await render(js, 'personal');
+    expect(actions(r)).toEqual(DESIGN);
+    expect(r.querySelectorAll('.vc-panel .vc-copy')).toHaveLength(9);
+    expect([...r.querySelectorAll('.vc-panel .vc-open')].map((a) => a.getAttribute('href'))).toEqual(['tel:+34634769833', 'mailto:me@diegonmarcos.com',
+      'https://www.openstreetmap.org/search?query=' + encodeURIComponent('Harzer Straße 42, Berlin, Germany'), 'https://linktree.diegonmarcos.com', 'https://t.me/diegonmarcos',
+      'https://api.whatsapp.com/send?phone=34634769833', 'https://diegonmarcos.com']);
+    expect([...r.querySelectorAll('.vc-actions a')].map((a) => a.textContent)).toEqual(['Download .vcf', 'Download .vcf with photo']);
+    expect(r.querySelector('.vc-hint')?.textContent).toContain('copy');
+    // page order: the card first, then the actions, the downloads, the note and the hint
+    expect([...r.children].map((e) => e.className)).toEqual(['vc-card', 'vc-zoom', 'vc-panel', 'vc-actions', 'vc-toast', 'vc-hint']);
+    expect(actions(await render(js, 'professional'))).toEqual(PRO);
+  });
+  it('the page shells put the card first and keep the four page chips after it', () => {
+    for (const f of ['src/vcard-personal.html', 'src/vcard-professional.html']) {
+      const h = read(f);
+      expect(h.indexOf('<main id="vcard">'), f).toBeLessThan(h.indexOf('<nav class="vc-tabs"'));
+      expect(h.slice(h.indexOf('<body'), h.indexOf('<main id="vcard">')), f).not.toMatch(/<(nav|a|button|header)\b/);
+      for (const href of ['index.html', 'qrcode.html', 'vcard-personal.html', 'vcard-professional.html']) expect(h, f).toContain(`<a href="${href}"`);
+    }
+  });
+  it('the card QR is the plain black-on-white code of the same vCard, no logo', async () => {
+    const byId = (id: string) => manifest.qrcodes.find((q: { id: string }) => q.id === id);
+    expect(manifest.cards.map((c: { qr: string }) => c.qr)).toEqual(['vcf-plain', 'vcf-pro-plain']);
+    const st = manifest.defaults.styleByCategory['vcard-plain'];
+    expect(st.image).toBe('');
+    for (const k of ['dotsOptions', 'cornersSquareOptions', 'cornersDotOptions']) { expect(st[k].color, k).toBe('#000000'); expect(st[k].gradient, k).toBeUndefined(); }
+    expect(manifest.defaults.style.backgroundOptions.color).toBe('#ffffff');
+    // same payload as the styled codes (which stay in the QR Codes page)
+    expect(byId('vcf-plain').source).toEqual(byId('vcf').source);
+    expect(byId('vcf-pro-plain').source).toEqual(byId('vcf-pro').source);
+    expect(byId('vcf-plain').category).toBe('vcard-plain');
+    const r = await render(js, 'personal');
+    expect(r.querySelector('.vc-face .vc-qr img')?.getAttribute('src')).toBe('public/' + byId('vcf-plain').output);
+  });
+  it('a tap on the QR shows it large over the page, a tap on that closes it', async () => {
+    const r = await render(js, 'personal');
+    const qr = r.querySelector('.vc-face .vc-qr') as HTMLButtonElement;
+    const zoom = r.querySelector('.vc-zoom') as HTMLButtonElement;
+    expect(zoom.hidden).toBe(true);
     qr.click();
-    expect(c.classList.contains('vc-card--qr-big')).toBe(true);
-    expect(qr.getAttribute('aria-pressed')).toBe('true');
-    qr.click();
-    expect(c.classList.contains('vc-card--qr-big')).toBe(false);
+    expect(zoom.hidden).toBe(false);
+    zoom.click();
+    expect(zoom.hidden).toBe(true);
   });
-  it('phone CSS keeps the QR at the right of the text (float), never stacked above the name', () => {
-    const p = phone(css);
-    expect(p).toMatch(/\.vc-qr \{[^}]*float: right/);
-    expect(p).toMatch(/\.vc-fields \{[^}]*display: block/);
-    expect(p).not.toMatch(/grid-template-columns: 1fr;/);
-    expect(p).toMatch(/\.vc-label \{[^}]*clear: both/);
-    // wide: the grid puts the QR in the second column
-    expect(css).toMatch(/\.vc-qr \{ grid-column: 2; grid-row: 1;/);
+  it('CSS: one landscape card that scales with its width and never restacks', () => {
+    expect(rule(css, '.vc-card')).toMatch(/container-type: inline-size/);
+    const f = rule(css, '.vc-face');
+    expect(f).toMatch(/aspect-ratio: 2 \/ 1/);
+    expect(f).toMatch(/grid-template-columns: minmax\(0, 1fr\) 30cqw/);
+    expect(rule(css, '.vc-qr')).toMatch(/grid-column: 2; grid-row: 1/);
+    expect(rule(css, '.vc-label')).toMatch(/grid-row: 2/);
+    expect(rule(css, '.vc-lines li')).toMatch(/font-size: [\d.]+cqw/);
+    // no breakpoint touches the face: the phone gets the same card, smaller
+    for (const m of css.match(/@media[^{]*\{[\s\S]*?\n\}/g) || []) expect(m).not.toMatch(/\.vc-(face|card|qr|main|lines|name|label)\b/);
   });
-  it('mutations go red: socials back in manifest order, QR after the text, QR stacked on phones', async () => {
+  it('mutations go red: socials back in manifest order, icons back on the face, a restacking breakpoint, the QR in a row of its own', async () => {
     const m1 = js.replace('else handles.push(', 'else f.push(');
     expect(m1).not.toBe(js);
-    expect(lines(await render(m1, 'personal'))).not.toEqual(DESIGN);
-    const m2 = js.replace("var box = el('button', 'vc-qr');", "var box = el('button', 'vc-qr-x');");
+    expect(face(await render(m1, 'personal'))).not.toEqual(DESIGN);
+    const m2 = js.replace("lines.appendChild(el('li', '', fd.text));", "lines.appendChild(el('li', '', fd.text)).insertAdjacentHTML('beforeend', OPEN_SVG);");
     expect(m2).not.toBe(js);
-    expect([...(await render(m2, 'personal')).children].map((e) => e.className)).not.toEqual(['vc-qr', 'vc-main', 'vc-label']);
-    const m3 = css.replace('.vc-qr { float: right;', '.vc-qr { justify-self: center;');
-    expect(m3).not.toBe(css);
-    expect(phone(m3)).not.toMatch(/\.vc-qr \{[^}]*float: right/);
+    expect(faceIsClean(await render(m2, 'personal'))).toBe(false);
+    const m3 = css + '\n@media (max-width: 560px) {\n  .vc-face { grid-template-columns: 1fr; }\n}';
+    expect((m3.match(/@media[^{]*\{[\s\S]*?\n\}/g) || []).some((m) => /\.vc-(face|card|qr|main|lines|name|label)\b/.test(m))).toBe(true);
+    const m4 = css.replace('grid-column: 2; grid-row: 1; align-self: start;', 'grid-column: 1; grid-row: 3;');
+    expect(m4).not.toBe(css);
+    expect(rule(m4, '.vc-qr')).not.toMatch(/grid-column: 2; grid-row: 1/);
   });
 });
