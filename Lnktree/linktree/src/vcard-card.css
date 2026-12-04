@@ -97,6 +97,9 @@ a, button { font: inherit; }
 .vc-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .vc-toast { min-height: 1.4rem; font-size: .9rem; color: var(--muted); text-align: center; }
 .vc-hint { font-size: .85rem; color: var(--muted); text-align: center; max-width: 760px; }
+/* #2048 the state line: loading, or why the card could not be drawn (never an empty page) */
+.vc-status { font-size: 1rem; text-align: center; max-width: 760px; color: var(--muted); }
+.vc-status[data-state="failed"] { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) { .vc-btn:hover { transform: none; } }
 #vcard { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 1rem; }

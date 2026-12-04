@@ -1,6 +1,6 @@
 // #1995 VCards parity + vCard validity. Rule 16: adding VCards must not remove any linktree section or page.
 // The vCard/QR half reads the artefacts qrcode_gen emits (build.json runs it before the npm test step).
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -398,5 +398,92 @@ describe('QR Codes page: thumbnail grid of every code (#2040)', () => {
     const m3 = tpl.replace('cp.dataset.url = url;', '');
     expect(m3).not.toBe(tpl);
     expect(gridOk(await renderQr(m3))).toBe(false);
+  });
+});
+
+// #2048 Cloud Me's Prof > Contact > VCard Professional drew only its Back link: the card script never ran (the app served a stored 404 mark for
+// vcard-card.js) and the page had nothing to say. The page now always states what it is doing: "Loading the card" from the shell, the card, or the
+// reason it could not be drawn (the script did not load; qrcodes.json failed or did not answer within 10 s, with Retry). Never an empty page.
+describe('the vCard page never stays empty (#2048)', () => {
+  const js = read('src/vcard-card.js');
+  const watchdogOf = (h: string): string => {
+    const m = h.match(/<script>([\s\S]*?)<\/script>/);
+    return m ? m[1] : '';
+  };
+  type Fetch = (u: string, o?: { signal?: AbortSignal }) => Promise<unknown>;
+  const start = (src: string, fetchImpl: Fetch, card = 'professional'): HTMLElement => {
+    document.body.innerHTML = '<main id="vcard"></main>';
+    document.body.dataset.card = card;
+    delete (window as unknown as { __vcardCard?: string }).__vcardCard;
+    (globalThis as unknown as { fetch: unknown }).fetch = fetchImpl;
+    new Function(src)();
+    return document.getElementById('vcard') as HTMLElement;
+  };
+  const ok: Fetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(manifest) });
+  const hang: Fetch = (_u, o) => new Promise((_r, rej) => o?.signal?.addEventListener('abort', () => rej(new Error('aborted'))));
+  const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
+  const mark = () => (window as unknown as { __vcardCard?: string }).__vcardCard;
+
+  it('a qrcodes.json that never answers shows why within 10 s, with Retry; Retry draws the card', async () => {
+    vi.useFakeTimers();
+    try {
+      let calls = 0;
+      const r = start(js, (u, o) => (++calls === 1 ? hang(u, o) : ok(u, o)));
+      await flush();
+      expect(r.querySelector('.vc-face')).toBeNull();
+      vi.advanceTimersByTime(10000);
+      await flush();
+      expect(r.querySelector('.vc-status')?.textContent).toContain('did not answer within 10 s');
+      expect(mark()).toBe('failed');
+      (r.querySelector('.vc-retry') as HTMLButtonElement).click();
+      await flush();
+      expect(r.querySelector('.vc-face .vc-name')?.textContent).toBe('Diego Nepomuceno Marcos');
+      expect(mark()).toBe('drawn');
+    } finally { vi.useRealTimers(); }
+  });
+  it('a failed answer (404) is named on the page', async () => {
+    const r = start(js, () => Promise.resolve({ ok: false, status: 404, json: () => Promise.reject(new Error('x')) }));
+    await flush();
+    expect(r.querySelector('.vc-status')?.textContent).toBe('Could not load the card: qrcodes.json answered 404');
+    expect(r.querySelector('.vc-retry')).not.toBeNull();
+  });
+  it('both shells keep the card script and add the watchdog line: Loading, then the script named when it never ran', () => {
+    vi.useFakeTimers();
+    try {
+      for (const f of ['src/vcard-personal.html', 'src/vcard-professional.html']) {
+        const w = watchdogOf(read(f));
+        expect(w, f).toContain('__vcardCard');
+        // the card script never ran: no mark
+        const r = start(w, ok);
+        expect(r.querySelector('.vc-status')?.textContent, f).toBe('Loading the card…');
+        vi.advanceTimersByTime(8000);
+        expect(r.querySelector('.vc-status')?.textContent, f).toContain('vcard-card.js) did not load');
+        // the card script runs: the watchdog stays quiet
+        document.body.innerHTML = '<main id="vcard"></main>';
+        new Function(w)();
+        (window as unknown as { __vcardCard?: string }).__vcardCard = 'running';
+        vi.advanceTimersByTime(8000);
+        expect((document.querySelector('#vcard .vc-status') as HTMLElement).dataset.state, f).toBe('loading');
+      }
+    } finally { vi.useRealTimers(); }
+  });
+  it('mutations go red: no time limit, no watchdog message, no watchdog', async () => {
+    vi.useFakeTimers();
+    try {
+      const m1 = js.replace('var LOAD_MS = 10000;', 'var LOAD_MS = 1e9;');
+      expect(m1).not.toBe(js);
+      const r1 = start(m1, hang);
+      vi.advanceTimersByTime(10000);
+      await flush();
+      expect(r1.querySelector('.vc-status')).toBeNull();
+      const w = watchdogOf(read('src/vcard-professional.html'));
+      const m2 = w.replace("s.dataset.state = 'failed'; s.textContent", "s.dataset.state = 'failed'; void s.textContent");
+      expect(m2).not.toBe(w);
+      const r2 = start(m2, ok);
+      vi.advanceTimersByTime(8000);
+      expect(r2.querySelector('.vc-status')?.textContent).not.toContain('did not load');
+      const shell = read('src/vcard-professional.html');
+      expect(watchdogOf(shell.replace(/<script>[\s\S]*?<\/script>/, ''))).toBe('');
+    } finally { vi.useRealTimers(); }
   });
 });

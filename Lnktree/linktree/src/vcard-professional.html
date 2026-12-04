@@ -17,5 +17,8 @@
         <a href="index.html#contact">Back to Contact</a>
     </nav>
     <script src="vcard-card.js" defer></script>
+    <!-- #2048 watchdog: the page states what it is doing. "Loading the card" until vcard-card.js draws it; when that script never ran (blocked, a
+         404, a bad stored copy) the line names it after 8 s instead of leaving an empty page. vcard-card.js sets window.__vcardCard. -->
+    <script>(function () { var m = document.getElementById('vcard'); var s = document.createElement('p'); s.className = 'vc-status'; s.setAttribute('role', 'status'); s.dataset.state = 'loading'; s.textContent = 'Loading the card\u2026'; m.insertBefore(s, m.firstChild); setTimeout(function () { if (window.__vcardCard || !s.isConnected) return; s.dataset.state = 'failed'; s.textContent = 'The card script (vcard-card.js) did not load, so the card cannot be drawn. Reload the page (in Cloud Me: pull down).'; }, 8000); })();</script>
 </body>
 </html>

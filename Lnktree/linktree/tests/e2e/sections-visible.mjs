@@ -70,6 +70,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!ok) { console.error('FAIL: a section has no visible card with content'); failed = true; }
     await ctx.close();
   }
+  // #2048 the vCard pages draw their card face at 412x915 under the app's WebView conditions, and never stay empty
+  const { checkVcards } = await import('./vcard-face.mjs');
+  for (const e of await checkVcards(browser, url)) { console.error('FAIL ' + e); failed = true; }
   await browser.close();
   process.exit(failed ? 1 : 0);
 }

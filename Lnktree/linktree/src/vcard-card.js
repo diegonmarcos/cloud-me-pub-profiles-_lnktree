@@ -154,12 +154,48 @@
     document.title = card.title + ' | ' + contact.displayName;
   }
 
-  var id = document.body.dataset.card;
-  fetch('./qrcodes.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (m) {
-    var card = (m.cards || []).filter(function (c) { return c.id === id; })[0];
-    if (!card) throw new Error('card "' + id + '" not in qrcodes.json cards[]');
-    build(m, card);
-  }).catch(function (e) {
-    document.getElementById('vcard').textContent = 'Could not load the card: ' + e.message;
-  });
+  // #2048 the page says what it is doing: the shell's watchdog (vcard-*.html) reads this mark; a script that never ran leaves it unset and the
+  // watchdog names the script. The card data has a time limit: a request that never answers shows why and a Retry, never an empty page.
+  window.__vcardCard = 'running';
+  var LOAD_MS = 10000;
+  function failed(msg) {
+    window.__vcardCard = 'failed';
+    var root = document.getElementById('vcard');
+    root.innerHTML = '';
+    var p = el('p', 'vc-status', 'Could not load the card: ' + msg);
+    p.setAttribute('role', 'status');
+    p.dataset.state = 'failed';
+    var again = el('button', 'vc-btn vc-retry', 'Retry');
+    again.type = 'button';
+    again.addEventListener('click', load);
+    root.appendChild(p);
+    root.appendChild(again);
+  }
+  function load() {
+    var id = document.body.dataset.card;
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      if (ctl) ctl.abort();
+      failed('qrcodes.json did not answer within ' + LOAD_MS / 1000 + ' s');
+    }, LOAD_MS);
+    fetch('./qrcodes.json', ctl ? { cache: 'no-store', signal: ctl.signal } : { cache: 'no-store' }).then(function (r) {
+      if (r.ok === false) throw new Error('qrcodes.json answered ' + r.status);
+      return r.json();
+    }).then(function (m) {
+      if (done) return;
+      var card = (m.cards || []).filter(function (c) { return c.id === id; })[0];
+      if (!card) throw new Error('card "' + id + '" not in qrcodes.json cards[]');
+      build(m, card);
+      done = true; clearTimeout(timer);
+      window.__vcardCard = 'drawn';
+    }).catch(function (e) {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      failed(e.message);
+    });
+  }
+  load();
 })();
