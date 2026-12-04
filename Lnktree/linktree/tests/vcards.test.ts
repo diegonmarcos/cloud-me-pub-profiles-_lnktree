@@ -477,7 +477,7 @@ describe('the vCard page never stays empty (#2048)', () => {
       await flush();
       expect(r1.querySelector('.vc-status')).toBeNull();
       const w = watchdogOf(read('src/vcard-professional.html'));
-      const m2 = w.replace("s.dataset.state = 'failed'; s.textContent", "s.dataset.state = 'failed'; void s.textContent");
+      const m2 = w.replace("s.dataset.state = 'failed'; s.textContent = ", "s.dataset.state = 'failed'; s.title = ");
       expect(m2).not.toBe(w);
       const r2 = start(m2, ok);
       vi.advanceTimersByTime(8000);
