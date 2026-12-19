@@ -117,9 +117,17 @@ test("Cloudy: families Android, Linux, WebApps, C3 (C3 last); home card = them a
   const headers = android.columns.map((c) => c.header);
   if (sources?.superapp) assert.deepEqual(headers, sources.superapp.map((g) => g.title.toUpperCase()).filter((h) => headers.includes(h)), "Android columns = SuperApp Cloud tile_groups, in order");
   if (sources?.superapp) assert.equal(headers.length, sources.superapp.filter((g) => g.tiles.some((t) => t.label && t.label !== "|")).length, "every group once");
-  for (const want of ["COMMUNICATION", "PRIMARY", "DATA", "SETUP"]) assert.ok(headers.includes(want), `Android shows the ${want} group`);
+  // #2209: the SuperApp Setup group became Setup Device + Setup C3; both must be present (the old SETUP column is gone)
+  for (const want of ["COMMUNICATION", "PRIMARY", "DATA", "SETUP DEVICE", "SETUP C3"]) assert.ok(headers.includes(want), `Android shows the ${want} group`);
+  assert.ok(!headers.includes("SETUP"), "the old SETUP group is replaced by Setup Device + Setup C3");
+  {
+    // field parity: every entry the old SETUP group held is still reachable in Setup Device or Setup C3 (Profile and About are the two
+    // declared #2209 drops, an alias of the Account tile and the Configs page app-about; C3 now reads Cloud C3)
+    const setup = android.columns.filter((c) => c.header === "SETUP DEVICE" || c.header === "SETUP C3").flatMap((c) => c.links.map((l) => l.label));
+    for (const old of ["Launcher", "NG Firewall", "Store", "Account", "Cloud C3"]) assert.ok(setup.includes(old), `old Setup entry ${old} is reachable in Setup Device / Setup C3`);
+  }
   const labels = android.columns.flatMap((c) => c.links.map((l) => l.label));
-  for (const want of ["Browser", "C3", "Drive", "Mail"]) assert.ok(labels.includes(want), `Android lists ${want}`);
+  for (const want of ["Browser", "Cloud C3", "Drive", "Mail"]) assert.ok(labels.includes(want), `Android lists ${want}`);
   assert.ok(!labels.includes("|"), "separator tiles skipped");
   const drive = android.columns.flatMap((c) => c.links).find((l) => l.label === "Drive");
   assert.equal(drive.url, "https://diegonmarcos.github.io/cloud-web/apps/cloud-drive/", "web app -> its cloud-web page");
