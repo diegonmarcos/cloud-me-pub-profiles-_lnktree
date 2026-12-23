@@ -244,6 +244,12 @@
                 "title": "My Socials",
                 "icon": "heart.svg",
                 "preview": "public/thumbnails/diegonmarcos_github_io.jpg"
+              },
+              {
+                "url": "https://diegonmarcos.github.io/pakriti/",
+                "title": "Prakriti",
+                "icon": "world.svg",
+                "preview": "public/thumbnails/diegonmarcos_github_io.jpg"
               }
             ]
           }
@@ -383,6 +389,12 @@
               "url": "https://diegonmarcos.github.io/myAstro",
               "icon": "world.svg",
               "item": 1
+            },
+            {
+              "label": "Prakriti",
+              "url": "https://diegonmarcos.github.io/pakriti/",
+              "icon": "world.svg",
+              "item": 2
             }
           ],
           "group": 0
