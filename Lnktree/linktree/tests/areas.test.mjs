@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { deriveAreas, serialize, loadSources, SKIP_AREAS, CARDS } from "../scripts/areas-gen.mjs";
+import { deriveAreas, serialize, loadSources, SKIP_AREAS, CARDS, TAXONOMY } from "../scripts/areas-gen.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "src/index.html"), "utf8");
@@ -20,6 +20,7 @@ let sources = null, sourceError = "";
 try { sources = await loadSources(); } catch (e) { sourceError = e.message; }
 test("sources reachable in CI", { skip: process.env.CI ? false : "local run" }, () => assert.ok(sources, `areas sources unavailable in CI: ${sourceError}`));
 const registry = sources?.registry;
+const clip = (s) => (s.length > TAXONOMY.label_max ? s.slice(0, TAXONOMY.label_max - 1) + "…" : s);
 
 test("section order (#2005, #2040): Profiles < Areas < xProjects < Personal Profiles < Contact (the former VCards box); three-level index above the cards", () => {
   const at = (c) => html.indexOf(`class="section-box ${c}"`);
@@ -120,11 +121,13 @@ test("Cloudy: families Android, Linux, WebApps, C3 (C3 last); home card = them a
   // #2209: the SuperApp Setup group became Setup Device + Setup C3; both must be present (the old SETUP column is gone)
   for (const want of ["COMMUNICATION", "PRIMARY", "DATA", "SETUP DEVICE", "SETUP C3"]) assert.ok(headers.includes(want), `Android shows the ${want} group`);
   assert.ok(!headers.includes("SETUP"), "the old SETUP group is replaced by Setup Device + Setup C3");
-  {
-    // field parity: every entry the old SETUP group held is still reachable in Setup Device or Setup C3 (Profile and About are the two
-    // declared #2209 drops, an alias of the Account tile and the Configs page app-about; C3 now reads Cloud C3)
-    const setup = android.columns.filter((c) => c.header === "SETUP DEVICE" || c.header === "SETUP C3").flatMap((c) => c.links.map((l) => l.label));
-    for (const old of ["Launcher", "NG Firewall", "Store", "Account", "Cloud C3"]) assert.ok(setup.includes(old), `old Setup entry ${old} is reachable in Setup Device / Setup C3`);
+  // #2308 field parity: every tile the declaration (the SuperApp's build.json) holds in Setup Device / Setup C3 is on the card, under
+  // its declared label. Nothing is typed here, so a renamed tile (Account -> Profile) follows the declaration.
+  for (const g of (sources?.superapp || []).filter((x) => ["SETUP DEVICE", "SETUP C3"].includes(x.title.toUpperCase()))) {
+    const got = android.columns.find((c) => c.header === g.title.toUpperCase())?.links.map((l) => l.label) || [];
+    const want = g.tiles.map((t) => t.label).filter((l) => l && l !== "|");
+    assert.ok(want.length, `${g.title} declares tiles`);
+    assert.deepEqual(got, want.map(clip), `${g.title}: the declared entries, in order`);
   }
   const labels = android.columns.flatMap((c) => c.links.map((l) => l.label));
   for (const want of ["Browser", "Cloud C3", "Drive", "Mail"]) assert.ok(labels.includes(want), `Android lists ${want}`);
