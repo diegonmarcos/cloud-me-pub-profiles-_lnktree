@@ -132,8 +132,21 @@ test("Cloudy: families Android, Linux, WebApps, C3 (C3 last); home card = them a
   const labels = android.columns.flatMap((c) => c.links.map((l) => l.label));
   for (const want of ["Browser", "Cloud C3", "Drive", "Mail"]) assert.ok(labels.includes(want), `Android lists ${want}`);
   assert.ok(!labels.includes("|"), "separator tiles skipped");
-  const drive = android.columns.flatMap((c) => c.links).find((l) => l.label === "Drive");
-  assert.equal(drive.url, "https://diegonmarcos.github.io/cloud-web/apps/cloud-drive/", "web app -> its cloud-web page");
+  // an app with a declared web page (web.portal_slug) links to it, one without links to its source folder: read from the declaration, never
+  // assumed for a named app (#2463 took Drive's web page away until it builds its own)
+  if (sources) {
+    const repoApps = registry.repos.find((r) => r.name === "cloudy-u-android")?.apps;
+    const apps = repoApps?.some((a) => a.module) ? repoApps : sources.apps["cloudy-u-android"];
+    const tiles = android.columns.flatMap((c) => c.links);
+    let web = 0;
+    for (const [label, name] of [["Browser", "cloud-browser"], ["Drive", "cloud-drive"]]) {
+      const slug = apps.find((a) => a.name === name)?.web?.portal_slug;
+      const url = tiles.find((t) => t.label === label).url;
+      if (slug) { web++; assert.equal(url, `https://diegonmarcos.github.io/cloud-web/apps/${slug}/`, `${label}: web app -> its cloud-web page`); }
+      else assert.ok(url.startsWith("https://github.com/diegonmarcos/cloudy-u-android/tree/main/"), `${label}: no web page -> its source folder`);
+    }
+    assert.ok(web > 0, "at least one of them declares a web page");
+  }
   const game = proj("CG", "Zirkus").cards.slice(1).flatMap((c) => c.columns).find((c) => c.header === "GAME PRODUCTION");
   assert.deepEqual(game?.links.map((l) => l.label).sort(), ["GDevelop", "Godot", "Unity"]);
   assert.ok(game.links.every((l) => l.url.startsWith("https://github.com/diegonmarcos/CG-circus/tree/main/Game-Production/")), "content family apps link into CG-circus");

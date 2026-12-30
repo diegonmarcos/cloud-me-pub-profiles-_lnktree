@@ -188,8 +188,13 @@
                   "header": "PRIMARY",
                   "links": [
                     {
+                      "label": "Browser",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-browser/",
+                      "icon": "world.svg"
+                    },
+                    {
                       "label": "Navigation",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-nav/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-nav",
                       "icon": "brand-google-maps.svg"
                     },
                     {
@@ -199,7 +204,7 @@
                     },
                     {
                       "label": "Canvas",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-canvas",
                       "icon": "code.svg"
                     },
                     {
@@ -220,7 +225,7 @@
                   "links": [
                     {
                       "label": "Mail",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-mail",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-mail/",
                       "icon": "mail.svg"
                     },
                     {
@@ -229,13 +234,18 @@
                       "icon": "send.svg"
                     },
                     {
+                      "label": "Cloud Inbox",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-inbox/",
+                      "icon": "rocket.svg"
+                    },
+                    {
                       "label": "Messagr",
                       "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-matrix",
                       "icon": "code.svg"
                     },
                     {
                       "label": "Dialer",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-dialer/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-dialer",
                       "icon": "user.svg"
                     },
                     {
@@ -245,7 +255,7 @@
                     },
                     {
                       "label": "Contacts",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-contacts",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-contacts/",
                       "icon": "user.svg"
                     }
                   ],
@@ -256,13 +266,8 @@
                   "links": [
                     {
                       "label": "Drive",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-drive/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-drive",
                       "icon": "file-stack.svg"
-                    },
-                    {
-                      "label": "Browser",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-browser/",
-                      "icon": "world.svg"
                     },
                     {
                       "label": "Gallery",
@@ -271,7 +276,7 @@
                     },
                     {
                       "label": "Notes",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-notes/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-notes",
                       "icon": "file-stack.svg"
                     },
                     {
@@ -286,7 +291,7 @@
                     },
                     {
                       "label": "Vault",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-vault/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-vault",
                       "icon": "lock.svg"
                     },
                     {
@@ -296,7 +301,7 @@
                     },
                     {
                       "label": "Office",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-office/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-office",
                       "icon": "file-stack.svg"
                     }
                   ],
@@ -348,7 +353,7 @@
                     },
                     {
                       "label": "Shopping",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-shopping/",
                       "icon": "code.svg"
                     },
                     {
@@ -389,7 +394,7 @@
                   "links": [
                     {
                       "label": "News",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-news/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-news",
                       "icon": "world.svg"
                     },
                     {
@@ -399,7 +404,7 @@
                     },
                     {
                       "label": "Media Center",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-media-center",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-media-center/",
                       "icon": "video.svg"
                     },
                     {
@@ -420,17 +425,12 @@
                   "links": [
                     {
                       "label": "SI",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-superintel",
                       "icon": "code.svg"
                     },
                     {
-                      "label": "AI",
-                      "url": "https://t.me/Cloud_agent_claude_bot",
-                      "icon": "brain.svg"
-                    },
-                    {
                       "label": "Code",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-code/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-code",
                       "icon": "code.svg"
                     },
                     {
@@ -445,17 +445,22 @@
                     },
                     {
                       "label": "Terminal",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-nix-on-droid",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-terminal-nix/",
                       "icon": "ledger.svg"
                     },
                     {
+                      "label": "Termux",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-terminal-termux/",
+                      "icon": "device-desktop.svg"
+                    },
+                    {
                       "label": "Search",
-                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-search/",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/ac_cloud-search",
                       "icon": "brand-google-maps.svg"
                     },
                     {
                       "label": "KG Store",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-kg-store/",
                       "icon": "device-mobile.svg"
                     }
                   ],
@@ -470,7 +475,7 @@
                       "icon": "device-mobile.svg"
                     },
                     {
-                      "label": "Account",
+                      "label": "Profile",
                       "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
                       "icon": "user.svg"
                     },
@@ -536,7 +541,7 @@
                       "icon": "rocket.svg"
                     },
                     {
-                      "label": "Cloud - Topology",
+                      "label": "Cloud - AGI",
                       "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-c3/",
                       "icon": "rocket.svg"
                     },
@@ -549,6 +554,21 @@
                       "label": "Cloud - Obsv",
                       "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-c3/",
                       "icon": "checklist.svg"
+                    },
+                    {
+                      "label": "Morpheus",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
+                      "icon": "code.svg"
+                    },
+                    {
+                      "label": "Watchtower",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
+                      "icon": "checklist.svg"
+                    },
+                    {
+                      "label": "Watchdog",
+                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
+                      "icon": "checklist.svg"
                     }
                   ],
                   "row": 2
@@ -558,7 +578,7 @@
                   "links": [
                     {
                       "label": "Wiki",
-                      "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
+                      "url": "https://diegonmarcos.github.io/cloud-web/apps/cloud-wiki/",
                       "icon": "code.svg"
                     },
                     {
@@ -587,9 +607,9 @@
                       "icon": "brush.svg"
                     },
                     {
-                      "label": "Circusverse",
+                      "label": "Zirkusverse",
                       "url": "https://github.com/diegonmarcos/cloudy-u-android/tree/main/aa_cloud-superapp",
-                      "icon": "device-gamepad.svg"
+                      "icon": "code.svg"
                     }
                   ],
                   "row": 2
