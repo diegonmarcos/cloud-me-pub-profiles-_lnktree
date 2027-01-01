@@ -41,8 +41,8 @@
           "layout": "ids",
           "group": 1,
           "ids": [
-            { "label": "EU Spain ID (DNI/NIE)", "value": "Z0506763D", "item": 0 },
-            { "label": "Brasil ID (CPF)", "value": "338.361.948-64", "item": 1 }
+            { "label": "EU Spain ID (DNI/NIE) - mock", "value": "X0000000T", "item": 0 },
+            { "label": "Brasil ID (CPF) - mock", "value": "000.000.000-00", "item": 1 }
           ]
         }
       ],

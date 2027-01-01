@@ -488,14 +488,13 @@ describe('the vCard page never stays empty (#2048)', () => {
   });
 });
 
-describe('Universal IDs on Contact > Personal: exactly the two public numbers, nothing else of the identity', () => {
+describe('Universal IDs on Contact > Personal: mock numbers only, never a real one', () => {
   type Id = { label: string; value: string };
   const ids: Id[] = contactDeck.slides.flatMap((s: { sections: Array<{ ids?: Id[] }> }) => s.sections.flatMap((x) => x.ids ?? []));
-  it('declares the Spain and Brasil ID only, as label + value', () => {
-    expect(ids.map((i) => i.label)).toEqual(['EU Spain ID (DNI/NIE)', 'Brasil ID (CPF)']);
+  it('declares the Spain and Brasil ID only, with the declared mock values', () => {
+    expect(ids.map((i) => i.label)).toEqual(['EU Spain ID (DNI/NIE) - mock', 'Brasil ID (CPF) - mock']);
     for (const i of ids) expect(Object.keys(i).sort(), i.label).toEqual(['item', 'label', 'value']);
-    expect(ids[0]!.value).toMatch(/^([XYZ]\d{7}|\d{8})[A-Z]$/);
-    expect(ids[1]!.value).toMatch(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/);
+    expect(ids.map((i) => i.value)).toEqual(['X0000000T', '000.000.000-00']);
   });
   it('both render on the Personal card', async () => {
     const { renderSlide } = await import('../src/typescript/modules/portal-render');
@@ -504,6 +503,7 @@ describe('Universal IDs on Contact > Personal: exactly the two public numbers, n
   });
   it('no other identity field leaks into the Contact data', () => {
     const raw = read('src/data/contact.json');
+    expect(raw.match(/\b([XYZ]\d{7}|\d{8})[A-Z]\b|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g)).toEqual(['X0000000T', '000.000.000-00']);
     expect(raw).not.toMatch(/passport|passaporte|pasaporte|\bmrz\b|<<|birth|\bdob\b|nascimento|nacimiento|signature|\brg\b/i);
     expect(raw).not.toMatch(/\b\d{2}\/\d{2}\/\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/);
   });
