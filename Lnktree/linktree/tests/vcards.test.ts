@@ -71,13 +71,13 @@ describe('Contact section (#2040, was VCards #1995): position, order, one page c
     icons.push(...[...menu.matchAll(/id: 'vcards-[\w-]+', icon: '([^']+)'/g)].map((m) => m[1]));
     expect(icons.length).toBeGreaterThanOrEqual(12);
     for (const i of icons) expect(existsSync(resolve(root, 'src/public/icons', i)), i).toBe(true);
-    const dl = contactDeck.slides.flatMap((s: { sections: Array<{ links: Array<{ label: string; icon: string }> }> }) => s.sections.flatMap((x) => x.links))
+    const dl = contactDeck.slides.flatMap((s: { sections: Array<{ links: Array<{ label: string; icon: string }> }> }) => s.sections.flatMap((x) => x.links ?? []))
       .filter((l: { label: string }) => l.label.startsWith('Download'));
     expect(dl.map((l: { icon: string }) => l.icon)).toEqual(['download.svg', 'download.svg', 'download.svg']);
   });
   it('every .vcf the Contact cards offer is a declared qrcode_gen output', () => {
     const outs = manifest.vcfFiles.map((v: { output: string }) => v.output.replace(/^src\//, ''));
-    const urls = contactDeck.slides.flatMap((s: { sections: Array<{ links: Array<{ url: string }> }> }) => s.sections.flatMap((x) => x.links.map((l) => l.url)))
+    const urls = contactDeck.slides.flatMap((s: { sections: Array<{ links: Array<{ url: string }> }> }) => s.sections.flatMap((x) => (x.links ?? []).map((l) => l.url)))
       .filter((u: string) => u.endsWith('.vcf'));
     expect(urls.length).toBe(3);
     for (const u of urls) expect(outs, u).toContain(u);
@@ -485,5 +485,26 @@ describe('the vCard page never stays empty (#2048)', () => {
       const shell = read('src/vcard-professional.html');
       expect(watchdogOf(shell.replace(/<script>[\s\S]*?<\/script>/, ''))).toBe('');
     } finally { vi.useRealTimers(); }
+  });
+});
+
+describe('Universal IDs on Contact > Personal: exactly the two public numbers, nothing else of the identity', () => {
+  type Id = { label: string; value: string };
+  const ids: Id[] = contactDeck.slides.flatMap((s: { sections: Array<{ ids?: Id[] }> }) => s.sections.flatMap((x) => x.ids ?? []));
+  it('declares the Spain and Brasil ID only, as label + value', () => {
+    expect(ids.map((i) => i.label)).toEqual(['EU Spain ID (DNI/NIE)', 'Brasil ID (CPF)']);
+    for (const i of ids) expect(Object.keys(i).sort(), i.label).toEqual(['item', 'label', 'value']);
+    expect(ids[0]!.value).toMatch(/^([XYZ]\d{7}|\d{8})[A-Z]$/);
+    expect(ids[1]!.value).toMatch(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/);
+  });
+  it('both render on the Personal card', async () => {
+    const { renderSlide } = await import('../src/typescript/modules/portal-render');
+    const rows = [...(renderSlide('contact-personal') as HTMLElement).querySelectorAll('.universal-id')].map((e) => e.textContent);
+    expect(rows).toEqual(ids.map((i) => `${i.label}: ${i.value}`));
+  });
+  it('no other identity field leaks into the Contact data', () => {
+    const raw = read('src/data/contact.json');
+    expect(raw).not.toMatch(/passport|passaporte|pasaporte|\bmrz\b|<<|birth|\bdob\b|nascimento|nacimiento|signature|\brg\b/i);
+    expect(raw).not.toMatch(/\b\d{2}\/\d{2}\/\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/);
   });
 });

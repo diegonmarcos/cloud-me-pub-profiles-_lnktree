@@ -58,7 +58,9 @@ interface ProfileSection {
   // 'tool-links' — REPOS-style compact list: each link rendered as
   // <a class="tool-link"> (small icon + label, dense vertical stack).
   // Distinct from 'links' which emits the large <a class="link"> pills.
-  layout: 'contact-icons' | 'mixed' | 'links' | 'links-grid' | 'tool-links';
+  layout: 'contact-icons' | 'mixed' | 'links' | 'links-grid' | 'tool-links' | 'ids';
+  // 'ids' — label + value text rows (public universal IDs).
+  ids?: Array<{ label: string; value: string }>;
   items?: IconItem[];
   links?: Link[];
   icon_links?: IconItem[];
@@ -312,6 +314,8 @@ function renderProfileSection(sec: ProfileSection): HTMLElement {
     const list = el('div', { class: cls });
     for (const lk of sec.links ?? []) list.appendChild(renderToolLink(lk));
     wrap.appendChild(list);
+  } else if (sec.layout === 'ids') {
+    for (const id of sec.ids ?? []) wrap.appendChild(el('p', { class: 'universal-id' }, [`${id.label}: ${id.value}`]));
   } else if (sec.layout === 'mixed') {
     for (const lk of sec.links ?? []) wrap.appendChild(renderLinkAnchor(lk));
     if (sec.icon_links?.length) {

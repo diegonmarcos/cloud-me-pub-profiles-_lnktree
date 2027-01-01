@@ -35,6 +35,15 @@
             { "label": "Download .vcf", "url": "public/diegonmarcos-contact.vcf", "icon": "download.svg", "download": "diegonmarcos-contact.vcf", "target": "_self", "item": 0 },
             { "label": "Download .vcf with photo", "url": "public/diegonmarcos-contact_photo.vcf", "icon": "download.svg", "download": "diegonmarcos-contact_photo.vcf", "target": "_self", "item": 1 }
           ]
+        },
+        {
+          "title": "Universal IDs",
+          "layout": "ids",
+          "group": 1,
+          "ids": [
+            { "label": "EU Spain ID (DNI/NIE)", "value": "Z0506763D", "item": 0 },
+            { "label": "Brasil ID (CPF)", "value": "338.361.948-64", "item": 1 }
+          ]
         }
       ],
       "primary_link": { "label": "VCard Personal", "url": "vcard-personal.html", "icon": "user.svg", "target": "_self" }
